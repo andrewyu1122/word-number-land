@@ -876,7 +876,7 @@ const EMOJI_BY_WORD={};Object.values(WORDS).flat().forEach(([w,e,a])=>EMOJI_BY_W
 const SCENE_OVERRIDE={sun:'sky',star:'space',moon:'space',planet:'space',rocket:'space',fire:'night',volcano:'night',ghost:'night',bat:'night',owl:'night',tornado:'sky',rainbow:'sky',cloud:'sky',rain:'sky',snow:'sky',snowman:'sky',kite:'sky',balloon:'sky',umbrella:'sky',pirate:'sea',bed:'room',box:'room',hat:'room',pen:'room',key:'room',bag:'room',cap:'room',map:'room',book:'room',gift:'room',robot:'room',clock:'room',piano:'room',pencil:'room',guitar:'room',computer:'room',telephone:'room',scissors:'room',backpack:'room',calendar:'room',drum:'room',toy:'room',fan:'room',trumpet:'room',crown:'room',ring:'room',coin:'room',web:'night',spider:'night',ice:'sky',castle:'meadow',house:'meadow',tent:'meadow',mountain:'meadow',compete:'meadow',athlete:'road',football:'meadow',basketball:'road'};
 const FOOD=['egg','pie','nut','cup','milk','cake','corn','apple','pizza','bread','grape','lemon','peach','candy','carrot','banana','cherry','tomato','donut','cookie','sandwich','popcorn','pumpkin','strawberry','pineapple','broccoli','lollipop'];
 const SPELL_LEVEL_NAMES=['3 letters','4 letters','Big words','Super words'];
-const MATH_LEVEL_NAMES=['Up to 10','Up to 20','Times 1–8','Times 9 + mix'];
+const MATH_LEVEL_NAMES=['Up to 10','Up to 20','Times 1–8','Times 9 + mix','Hundreds ± 1–9'];
 const DISTRACTORS={1:2,2:3,3:4,4:4};
 const ROUND=8;
 const PAL_COLORS=['#8a8fa8','#ff4f8b','#ff9a2e','#ffd43b','#38d47a','#3aa6ff','#5b6cff','#9b6bff','#f26fb0','#2fcfc0'];
@@ -1105,14 +1105,15 @@ function buddyPlay(kind){const b=$('#buddy');if(!b)return;clearTimeout(buddyTime
 
 /* ============ home ============ */
 function renderLogo(){const el=$('#logo');el.innerHTML='';[['w','letters/w'],['o','letters/o'],['r','letters/r'],['d','letters/d'],['1','num/n1'],['2','num/n2'],['3','num/n3']].forEach(([t,p],i)=>{const im=img(A+p+'_idle.webp');im.style.setProperty('--i',i);el.appendChild(im);});}
-const LEVEL_COLORS={spell:['#ff6b4a','#ff8a3d','#ff4f8b','#9b6bff'],math:['#3aa6ff','#2fcfc0','#38d47a','#9b6bff'],hunt:['#9b6bff','#c06bff','#ff4f8b','#ff6b4a'],read:['#2fcfc0','#38d47a','#3aa6ff','#9b6bff']};
-function levelSum(game){let t=0;for(let l=1;l<=4;l++)t+=store.lvl[game+l]||0;return '<span class="st">★</span> '+t+'/12';}
+const LEVEL_COLORS={spell:['#ff6b4a','#ff8a3d','#ff4f8b','#9b6bff'],math:['#3aa6ff','#2fcfc0','#38d47a','#9b6bff','#ff8a3d'],hunt:['#9b6bff','#c06bff','#ff4f8b','#ff6b4a'],read:['#2fcfc0','#38d47a','#3aa6ff','#9b6bff']};
+const levelCount=game=>game==='math'?5:4;
+function levelSum(game){let t=0;const n=levelCount(game);for(let l=1;l<=n;l++)t+=store.lvl[game+l]||0;return '<span class="st">★</span> '+t+'/'+(n*3);}
 function renderLevels(){const srx=store.sr||{};$('#spellSum').innerHTML='📖 '+Object.keys(srx).filter(w=>srx[w].box>=1).length+' words';$('#mathSum').innerHTML=levelSum('math');$('#huntSum').innerHTML=levelSum('hunt');const sw=store.sw||{};$('#readSum').innerHTML='👁 '+SIGHT.filter(w=>(sw[w]||0)>=2).length+' / '+SIGHT.length;}
 const HUNT_LEVEL_NAMES=['Letter · 1 of 3','Letter · 1–2 of 4','Picture · 2–3 of 6','Picture · 2–4 of 8'];
 function openSheet(game){
   $('#sheetTitle').textContent=game==='spell'?'Spell':game==='hunt'?'Letter Hunt':game==='read'?'Read':'Count';$('#sheetSub').textContent=game==='spell'?'Tap letters to wake the picture':game==='hunt'?'Find the pictures that start with the letter':game==='read'?'Sight words and sentences':'Add, take away, and times';
   const names=game==='spell'?SPELL_LEVEL_NAMES:game==='hunt'?HUNT_LEVEL_NAMES:game==='read'?READ_LEVEL_NAMES:MATH_LEVEL_NAMES;const el=$('#sheetLevels');el.innerHTML='';
-  for(let l=1;l<=4;l++){const b=document.createElement('button');b.className='lvl';b.style.setProperty('--c',LEVEL_COLORS[game][l-1]);const best=store.lvl[game+l]||0;b.innerHTML='<b>'+l+'</b><small>'+names[l-1]+'</small><div class="st">'+starsText(best)+'</div>';b.onclick=()=>{$('#levelSheet').classList.remove('on');sfxWhoosh();game==='spell'?startSpell(l):game==='hunt'?startHunt(l):game==='read'?startRead(l):startMath(l);};el.appendChild(b);}
+  for(let l=1;l<=levelCount(game);l++){const b=document.createElement('button');b.className='lvl';if(l===5)b.style.gridColumn='1 / -1';b.style.setProperty('--c',LEVEL_COLORS[game][l-1]);const best=store.lvl[game+l]||0;b.innerHTML='<b>'+l+'</b><small>'+names[l-1]+'</small><div class="st">'+starsText(best)+'</div>';b.onclick=()=>{$('#levelSheet').classList.remove('on');sfxWhoosh();game==='spell'?startSpell(l):game==='hunt'?startHunt(l):game==='read'?startRead(l):startMath(l);};el.appendChild(b);}
   sfxPop(2);$('#levelSheet').classList.add('on');
 }
 const PLANTS=['tulip','sunflower','mushroom','blossom','daisy','cactus','palm','tree','clover','rose','watermelon','hibiscus'];
@@ -1662,8 +1663,14 @@ function genTimes(level){
   M.lastFacts=((M.lastFacts||[]).concat([factKey(a,b)])).slice(-4);
   return{a,b,op:'×',ans:a*b,visual:'none',input:level===4?'keypad':'choices',times:true};
 }
+/* level 5: three-digit number plus / minus a one-digit number; carrying over the tens appears as skill grows */
+function genHundreds(){
+  const sk=mathSkill(5);const hard=Math.random()<Math.max(.25,sk-.2);const op=Math.random()<.5?'+':'-';let a,b;
+  for(let i=0;i<60;i++){a=rnd(100,989);b=rnd(2,9);const ones=a%10;const carry=op==='+'?ones+b>=10:ones<b;if(carry!==hard)continue;const ans=op==='+'?a+b:a-b;if(ans>=100&&ans<=999)return{a,b,op,ans,visual:'none',input:'keypad',hund:true};}
+  a=rnd(110,880);b=rnd(2,9);return{a,b,op:'+',ans:a+b,visual:'none',input:'keypad',hund:true};
+}
 function genProblem(level,tier){
-  tier=tier||0;if(level>=3)return genTimes(level);
+  tier=tier||0;if(level===5)return genHundreds();if(level>=3)return genTimes(level);
   let sk=Math.max(mathSkill(level),tier*0.45);
   // multi-step chains (1+2-4+8) once the kid is strong or on advanced stations
   if((tier>=1||sk>=.8)&&Math.random()<(tier>=2?.4:.3)){const c=genChain(level,tier);if(c)return c;}
@@ -1688,6 +1695,7 @@ function pal(n,i,jump){const d=document.createElement('div');d.className='pal';d
   const byDigits=()=>{digits.innerHTML='';String(n).split('').forEach(dg=>digits.appendChild(img(numArt(dg,(jump&&HAS_JUMP(dg))?'jump':'idle'))));};
   if(n==='?')digits.appendChild(img(numArt('q','idle')));
   else if(String(n)==='10'||+n<=9)digits.appendChild(img(numArt(String(n),(jump&&HAS_JUMP(String(n)))?'jump':'idle')));
+  else if(+n>100){byDigits();}
   else{ // 11–100: use a dedicated character when it exists, otherwise two digits
     const N=String(n);if(NUM_MISSING[N]){byDigits();}
     else{const one=img(numArt(N,jump&&!NUM_NOJUMP[N]?'jump':'idle'));one.onerror=()=>{if(jump&&!NUM_NOJUMP[N]){NUM_NOJUMP[N]=true;one.onerror=()=>{NUM_MISSING[N]=true;byDigits();};one.src=numArt(N,'idle');}else{NUM_MISSING[N]=true;byDigits();}};digits.appendChild(one);
@@ -1728,7 +1736,8 @@ function renderProblem(forced){
   if(tutNeeded('math'))setTimeout(()=>{if(!M.done)pointAt(M.p.input==='choices'?[...document.querySelectorAll('.choice')].find(c=>c.textContent==String(M.p.ans)):$('#typed'));},1200);
 }
 function typeKey(d){if(M.done||M.typed.length>=3)return;M.typed+=d;$('#typed').textContent=M.typed;sfxPop(+d);}
-function exprPieces(p){const t=p.terms||[p.a,p.b],o=p.ops||[p.op];const out=['n_'+t[0]];for(let i=1;i<t.length;i++)out.push(OPKEY[o[i-1]],'n_'+t[i]);return out;}
+function numKeys(n){n=+n;if(n<=100)return['n_'+n];const h=Math.floor(n/100),r=n%100;return r?['n_'+h,'p_hundred','n_'+r]:['n_'+h,'p_hundred'];}
+function exprPieces(p){const t=p.terms||[p.a,p.b],o=p.ops||[p.op];let out=numKeys(t[0]);for(let i=1;i<t.length;i++)out=out.concat([OPKEY[o[i-1]]],numKeys(t[i]));return out;}
 function exprText(p){const t=p.terms||[p.a,p.b],o=p.ops||[p.op];let txt=String(t[0]);for(let i=1;i<t.length;i++)txt+=' '+opWord(o[i-1])+' '+t[i];return txt;}
 function sayProblem(){const p=M.p;const pieces=exprPieces(p);const whole=(!p.chain&&p.op!=='×'&&p.a<=20&&p.b<=20&&p.ans<=20);say(whole?['q_'+mkey(p)]:pieces,exprText(p)+'?',whole?pieces:null);const q=$('#palQ');if(q&&!M.done){const im=q.querySelector('img');if(im&&/nq_idle/.test(im.src)){im.src=numArt('q','jump');setTimeout(()=>{if(im.isConnected&&!M.done)im.src=numArt('q','idle');},1100);}}}
 function answer(n,el){
@@ -1743,7 +1752,7 @@ function answer(n,el){
     startParticles($('#visual'),q,'spin');
     const r=el.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2,['⭐','✨','🌟']);
     buddyPlay('happy');sfxWin();celebrate(STREAK.math>=5?3:STREAK.math>=3?2:1);
-    {const pieces=['x_'+p.ans].concat(exprPieces(p),['p_is','n_'+p.ans]);const whole=(!p.chain&&p.op!=='×'&&p.a<=20&&p.b<=20&&p.ans<=20);const comboKey=streakUp('math');if(comboKey){pieces.push(comboKey);}say(whole?['a_'+mkey(p)].concat(comboKey?[comboKey]:[]):pieces,p.ans+'! '+exprText(p)+' is '+p.ans+'!',whole?pieces:null);}
+    {const pieces=(p.ans<=100?['x_'+p.ans]:numKeys(p.ans)).concat(exprPieces(p),['p_is'],numKeys(p.ans));const whole=(!p.chain&&p.op!=='×'&&p.a<=20&&p.b<=20&&p.ans<=20);const comboKey=streakUp('math');if(comboKey){pieces.push(comboKey);}say(whole?['a_'+mkey(p)].concat(comboKey?[comboKey]:[]):pieces,p.ans+'! '+exprText(p)+' is '+p.ans+'!',whole?pieces:null);}
     autoNext('nextBtn2',800);
   }else{
     M.mistakes++;sfxWrong();buddyPlay('cheer');
