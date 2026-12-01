@@ -189,4 +189,144 @@ def b_circle():
         if len(p_.vertices) > 4: p_.use_smooth = False
     face(R_ + 0.18, -0.19, 0.3, 0.16, mouth_dz=0.42, mr=0.16)
     return finish(2.0, maxw=2.6, turn=-40)
+# ---------------------------------------------------------------- remakes after the full blind test of all 349 words (Dec 2026)
+def b_dog():
+    """sitting puppy-dog: floppy dark ears, long pale muzzle with a black nose, tongue out, red collar with a tag, wagging tail (v1 was read as a lion)"""
+    C = (0.82, 0.56, 0.3); D = (0.45, 0.26, 0.12); W = (0.98, 0.93, 0.84)
+    S(0.52, (0, 0.1, 0.72), (0.9, 1.0, 1.1), C); S(0.33, (0, -0.25, 0.75), (0.8, 0.5, 1.0), W)
+    S(0.5, (0, -0.1, 1.72), (1.0, 0.95, 0.95), C); S(0.27, (0, -0.55, 1.58), (1.0, 1.1, 0.8), W); S(0.11, (0, -0.84, 1.68), (1.2, 0.8, 0.8), "ink")
+    for sx in (-1, 1):
+        S(0.2, (sx * 0.5, -0.05, 1.62), (0.5, 0.8, 1.5), D, rot=(0, rad(sx * 12), 0))
+        cap((sx * 0.24, -0.3, 0.75), (sx * 0.26, -0.42, 0.14), 0.12, C); S(0.15, (sx * 0.26, -0.5, 0.1), (1, 1.3, 0.65), W)
+        S(0.19, (sx * 0.5, 0.0, 0.14), (1, 1.5, 0.7), C)
+    S(0.2, (0.2, -0.42, 1.88), (1, 0.5, 1.1), D)
+    To(0.36, 0.06, (0, -0.1, 1.27), (0.9, 0.15, 0.15), (rad(10), 0, 0)); S(0.09, (0, -0.47, 1.16), (1, 0.4, 1), "gold")
+    pth([(0, 0.55, 0.5), (0, 0.9, 0.75), (0, 1.0, 1.15), (0, 0.9, 1.45)], 0.08, C); S(0.1, (0, 0.88, 1.5), (1, 1, 1), W)
+    S(0.1, (0, -0.76, 1.36), (0.9, 0.5, 1.3), (1.0, 0.4, 0.45))
+    eyes(1.86, -0.52, 0.2, 0.1); smile(1.5, -0.77, 0.1, tongue=False)
+    return finish(2.3, maxw=3.0, turn=-25)
+def b_penguin():
+    """black back, white tummy, orange beak and feet, flippers out (v1 was read as just a bird)"""
+    K = (0.07, 0.08, 0.12); W = (0.98, 0.98, 1.0); O = (1.0, 0.55, 0.08)
+    S(0.62, (0, 0.03, 1.0), (0.95, 0.9, 1.5), K); S(0.5, (0, -0.2, 0.95), (0.85, 0.62, 1.45), W)
+    S(0.5, (0, 0, 2.0), (1, 0.95, 0.9), K)
+    for sx in (-1, 1):
+        S(0.22, (sx * 0.2, -0.33, 2.02), (1, 0.5, 1.15), W); S(0.2, (sx * 0.24, -0.25, 0.08), (1.1, 1.6, 0.45), O)
+        S(0.34, (sx * 0.68, 0.0, 1.15), (0.3, 0.7, 1.5), K, rot=(0, rad(sx * 28), 0))
+    Co(0.15, 0.34, (0, -0.6, 1.88), O, (R90, 0, 0), None, 0.0, 14)
+    eyes(2.06, -0.44, 0.2, 0.09)
+    S(0.13, (0.0, 0, 2.5), (0.6, 0.6, 1.0), K)
+    return finish(2.4, maxw=2.8, turn=-25)
+def b_starfish():
+    """orange sea star with five fat rounded arms covered in pale bumps, on sand next to a shell (v1 was read as a star)"""
+    O = (1.0, 0.5, 0.25); L = (1.0, 0.8, 0.55); cz = 1.15
+    S(0.45, (0, 0, cz), (1, 0.5, 1), O)
+    for k in range(5):
+        a = R90 + k * TAU / 5
+        for j in range(5):
+            d = 0.25 + 0.2 * j; r = 0.33 - 0.045 * j; S(r, (d * math.cos(a), 0, cz + d * math.sin(a)), (1, 0.55, 1), O)
+            if j: S(0.05, (d * math.cos(a), -r * 0.55, cz + d * math.sin(a)), (1, 0.6, 1), L)
+    S(1.0, (0, 0.1, 0.0), (1.5, 1.0, 0.16), (0.96, 0.87, 0.6))
+    S(0.2, (0.95, -0.35, 0.16), (1, 0.8, 0.6), (1.0, 0.75, 0.8)); S(0.11, (-0.95, -0.3, 0.12), (1, 1, 0.7), (0.75, 0.75, 0.8))
+    face(cz + 0.08, -0.24, 0.16, 0.095, mouth_dz=0.24, mr=0.09)
+    return finish(2.2, maxw=3.0, turn=-35)
+def b_celery():
+    """a bunch of long pale-green ribbed stalks with dark leafy tops, held by a rubber band (v1 was read as a plant)"""
+    G = (0.66, 0.86, 0.45); GD = (0.48, 0.7, 0.3); LF = (0.22, 0.56, 0.2)
+    for i, x in enumerate((-0.36, -0.12, 0.12, 0.36)):
+        lean = (x) * 0.35; top = (x + lean, 0.05 * (i % 2), 1.75)
+        pth([(x * 0.7, 0.05 * (i % 2), 0.12), (x + lean * 0.4, 0.05 * (i % 2), 0.9), top], 0.14, G)
+        for dx in (-0.06, 0.06): pth([(x * 0.7 + dx, -0.12, 0.2), (x + lean * 0.4 + dx, -0.12, 0.9), (top[0] + dx, -0.11, 1.65)], 0.018, GD)
+        for (dx, dz, a) in [(-0.16, 0.2, -30), (0.0, 0.34, 0), (0.16, 0.2, 30)]: S(0.2, (top[0] + dx, top[1], top[2] + dz), (0.75, 0.3, 1.1), LF, rot=(0, rad(a), 0))
+    S(0.42, (0, 0.02, 0.2), (1.25, 0.6, 0.5), GD); To(0.44, 0.045, (0, 0.03, 0.75), (0.2, 0.45, 0.95), (0, 0, 0), None, "o", (1.15, 0.5, 1))
+    face(1.2, -0.2, 0.15, 0.09, mouth_dz=0.22, mr=0.08)
+    return finish(2.4, maxw=2.8, turn=-25)
+def b_eggplant():
+    """long dark-purple teardrop with a green spiky cap and stem (v1 was read as a plum)"""
+    P = (0.3, 0.1, 0.4); G = (0.25, 0.6, 0.22)
+    for (x, z, r) in [(0.0, 0.62, 0.6), (0.03, 1.0, 0.56), (0.1, 1.4, 0.46), (0.2, 1.75, 0.36), (0.32, 2.05, 0.28)]: S(r, (x, 0, z), (1, 1, 1.05), P)
+    S(0.12, (-0.25, -0.46, 1.1), (0.7, 0.4, 2.2), (0.6, 0.4, 0.75), rot=(0, rad(8), 0))
+    for k in range(6): a = k * TAU / 6; Co(0.13, 0.42, (0.36 + 0.2 * math.cos(a), 0.2 * math.sin(a), 2.14), G, (rad(155) * math.sin(a), rad(-155) * math.cos(a) + rad(12), 0), None, 0.0, 8)
+    S(0.24, (0.38, 0, 2.3), (1, 1, 0.5), G); pth([(0.38, 0, 2.3), (0.46, 0, 2.6), (0.62, 0, 2.75)], 0.08, (0.2, 0.48, 0.18))
+    face(0.9, -0.58, 0.2, 0.11, mouth_dz=0.28, mr=0.1)
+    return finish(2.4, maxw=2.6, turn=-28)
+def b_eraser():
+    """pink slanted rubber with a blue paper sleeve, rubbing out a pencil scribble on paper - crumbs and a clean gap (v1 was read as a box)"""
+    PK = (1.0, 0.56, 0.68); BL = (0.25, 0.5, 0.95); GR = (0.35, 0.35, 0.4)
+    B((0, 0.2, 0.02), (2.9, 2.1, 0.04), "white", bevel=0.015)
+    Fp([(-1.25, 0), (0.8, 0), (1.25, 0.85), (-0.8, 0.85)], (0.3, -0.3, 0.05), 1.0, PK); Fp([(-0.5, -0.01), (0.3, -0.01), (0.75, 0.865), (-0.05, 0.865)], (0.3, -0.3, 0.05), 1.04, BL)
+    pts = [(-1.3 + 0.16 * k, 0.85 + 0.25 * math.sin(k * 1.6), 0.07) for k in range(17)]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])):
+        if not (5 <= i <= 9): cap(a, b, 0.04, GR, None, 6)
+    rr = random.Random(4)
+    for k in range(9): B((-0.6 + rr.uniform(0, 0.9), 0.55 + rr.uniform(0, 0.55), 0.06), (0.1, 0.04, 0.04), (0.8, 0.55, 0.62), None, (0, 0, rr.uniform(0, 3)))
+    face(0.52, -0.82, 0.2, 0.12, x=0.85, mouth_dz=0.24, mr=0.1)
+    return finish(2.0, maxw=3.3, turn=-12)
+def b_peach():
+    """one round orange-pink peach with its crease, a leaf on the stalk, and a cut half showing the big brown stone (v1 was read as apples)"""
+    O = (1.0, 0.66, 0.36); PKc = (0.98, 0.4, 0.38)
+    S(0.8, (0, 0, 0.82), (1, 1, 0.95), O); S(0.79, (0.14, 0.02, 0.9), (0.95, 0.99, 0.9), PKc)
+    To(0.8, 0.022, (-0.22, 0, 0.82), (0.85, 0.42, 0.25), (0, R90, rad(-14)), None, "o", (0.95, 1, 1.0))
+    Cy(0.04, 0.22, (0, 0, 1.62), (0.4, 0.25, 0.1), verts=8); S(0.26, (0.26, 0, 1.72), (1.1, 0.3, 0.5), (0.3, 0.65, 0.25), rot=(0, rad(-25), 0))
+    S(0.6, (1.15, -0.25, 0.58), (1, 0.32, 1), (1.0, 0.8, 0.45), rot=(0, 0, rad(20))); To(0.6, 0.03, (1.15, -0.25, 0.58), PKc, (R90, 0, rad(20)))
+    S(0.22, (1.11, -0.4, 0.58), (0.8, 0.5, 1.1), (0.45, 0.25, 0.12), rot=(0, 0, rad(20)))
+    face(0.9, -0.74, 0.22, 0.12, x=0.1, mouth_dz=0.3, mr=0.11)
+    return finish(2.0, maxw=3.0, turn=-25)
+def b_pin():
+    """a red push pin stuck in a yellow note: flat round head, waist, collar and a long sharp silver point (v1 was read as a hat)"""
+    R_ = (0.92, 0.14, 0.14)
+    B((0, 0.1, 0.03), (2.0, 1.7, 0.05), (1.0, 0.9, 0.35), bevel=0.02); B((0.75, -0.6, 0.09), (0.45, 0.4, 0.04), (0.95, 0.8, 0.25), None, (rad(18), rad(-14), 0))
+    Co(0.07, 0.75, (0, 0, 0.42), "silver", (math.pi, 0, 0), None, 0.0, 14); S(0.1, (0, 0, 0.06), (1.6, 1.6, 0.25), (0.75, 0.65, 0.2))
+    Cy(0.4, 0.12, (0, 0, 0.86), R_, verts=28); Cy(0.27, 0.6, (0, 0, 1.2), R_, verts=24); Cy(0.5, 0.16, (0, 0, 1.56), R_, verts=28); S(0.5, (0, 0, 1.62), (1, 1, 0.3), R_)
+    S(0.07, (-0.2, -0.3, 1.72), (1.5, 1, 0.5), (1.0, 0.7, 0.7))
+    face(1.28, -0.28, 0.13, 0.08, mouth_dz=0.19, mr=0.07)
+    return finish(2.2, maxw=3.0, turn=-22)
+def b_rope():
+    """a thick twisted rope lying in a wave: diagonal strands, a knot and a frayed tassel at each end, a red ribbon tied in the middle
+    (v1, a coil, was read as a basket)"""
+    A = (0.92, 0.74, 0.44); Bc = (0.7, 0.5, 0.25); r = 0.2
+    pts = [Vector((-1.5 + 3.0 * k / 60, 0.28 * math.sin(k / 60 * TAU * 1.0), r)) for k in range(61)]
+    for i in range(60):
+        a, b = pts[i], pts[i + 1]; d = (b - a).normalized(); ang = math.atan2(d.y, d.x)
+        To(r * 0.72, r * 0.42, tuple((a + b) / 2), A if i % 2 == 0 else Bc, (0, rad(62), ang))
+    for sx, e in ((-1, pts[0]), (1, pts[-1])):
+        S(r * 1.45, tuple(e), (1, 1, 1), A); To(r * 1.3, r * 0.4, tuple(e), Bc, (0, R90, 0))
+        for k in range(6): cap(tuple(e), (e.x + sx * 0.42, e.y - 0.25 + 0.1 * k, 0.05 + 0.07 * (k % 3)), 0.03, A, None, 6)
+    m = pts[30]; To(r * 1.08, 0.06, tuple(m), (0.9, 0.15, 0.15), (0, R90, math.atan2((pts[31] - pts[29]).y, (pts[31] - pts[29]).x)))
+    for sx in (-1, 1): Fp([(0, 0), (0.12, -0.42), (-0.12, -0.42)], (m.x + sx * 0.06, m.y - r - 0.02, m.z + 0.05), 0.03, (0.9, 0.15, 0.15), None, (0, rad(sx * 14), 0))
+    q = pts[42]; face(q.z + 0.07, q.y - r - 0.02, 0.13, 0.085, x=q.x, mouth_dz=0.17, mr=0.07)
+    return finish(2.0, maxw=3.3, turn=-10)
+def b_underwear():
+    """a pair of blue briefs: thin white waistband, two leg openings with white trim, front seam, yellow stars (v1 was read as a box)"""
+    C = (0.25, 0.55, 0.98)
+    o = Fp([(-1.0, 1.25), (1.0, 1.25), (1.0, 0.7), (0.3, 0.0), (-0.3, 0.0), (-1.0, 0.7)], (0, 0, 0.05), 0.3, C); bm = o.modifiers.new("Bevel", 'BEVEL'); bm.width = 0.06; bm.segments = 4; smooth(o)
+    B((0, 0, 1.24), (2.03, 0.33, 0.14), "white", bevel=0.04)
+    for k in range(9): B((-0.8 + 0.2 * k, -0.17, 1.24), (0.03, 0.02, 0.1), (0.75, 0.82, 0.9))
+    for sx in (-1, 1):
+        a = Vector((sx * 1.01, 0, 0.74)); b = Vector((sx * 0.32, 0, 0.07)); d = b - a
+        B(tuple((a + b) / 2), (0.09, 0.33, d.length), "white", None, tuple(d.to_track_quat('Z', 'Y').to_euler()), bevel=0.03)
+    for dx, a_ in ((0.0, 0), (-0.13, -16)): B((dx, -0.16, 0.62), (0.035, 0.03, 0.9 if dx == 0 else 0.6), (0.62, 0.82, 1.0), None, (0, rad(a_), 0))
+    for (x, z) in [(-0.62, 1.0), (0.6, 0.95), (0.72, 0.68), (-0.75, 0.72)]: Fp(starpts(0.09, 0.04), (x, -0.17, z), 0.03, "yellow")
+    face(0.86, -0.17, 0.2, 0.11, x=0.08, mouth_dz=0.26, mr=0.09)
+    return finish(1.9, maxw=2.8, turn=-38)
+def b_soap():
+    """a chunky pink bar of soap lying in a flat white dish, with a patch of white foam and a couple of bubbles on one corner (v1 was read as bubbles)"""
+    PK = (1.0, 0.6, 0.76)
+    B((0, 0, 0.07), (2.3, 1.5, 0.14), "white", bevel=0.06); B((0, 0, 0.15), (2.0, 1.2, 0.05), (0.75, 0.88, 1.0), bevel=0.02)
+    B((0, 0, 0.5), (1.65, 0.95, 0.62), PK, bevel=0.16); B((0, 0, 0.815), (1.0, 0.45, 0.03), (0.95, 0.5, 0.68), bevel=0.012)
+    for (x, y, z, r) in [(0.72, -0.4, 0.82, 0.16), (0.88, -0.28, 0.7, 0.13), (0.6, -0.52, 0.66, 0.12), (0.9, -0.5, 0.52, 0.11), (0.98, -0.2, 0.5, 0.1)]: S(r, (x, y, z), (1, 1, 0.9), "white")
+    gm = mat((0.75, 0.9, 1.0), 0.1, 0.25)
+    for (x, y, z, r) in [(1.1, 0.0, 1.15, 0.13), (0.8, 0.1, 1.45, 0.09)]: o = S(r, (x, y, z), (1, 1, 1), "glass"); o.data.materials[0] = gm
+    face(0.56, -0.49, 0.2, 0.11, x=-0.2, mouth_dz=0.24, mr=0.1)
+    return finish(1.9, maxw=3.0, turn=-25)
+def b_rectangle():
+    """a plain thick green rectangle, twice as wide as it is tall (v1 was read as a book)"""
+    B((0, 0, 0.62), (2.4, 0.34, 1.24), (0.2, 0.7, 0.35), bevel=0.03)
+    face(0.8, -0.19, 0.3, 0.15, mouth_dz=0.4, mr=0.15)
+    return finish(1.6, maxw=2.9, turn=-40)
+def b_triangle():
+    """a plain thick yellow triangle standing on one side (v1 was read as a tent)"""
+    o = Fp([(-1.1, 0), (1.1, 0), (0, 1.9)], (0, 0, 0.0), 0.34, (1.0, 0.72, 0.08)); bm = o.modifiers.new("Bevel", 'BEVEL'); bm.width = 0.03; bm.segments = 2
+    face(0.72, -0.19, 0.26, 0.14, mouth_dz=0.36, mr=0.14)
+    return finish(2.0, maxw=2.6, turn=-40)
 BUILD = {k[2:]: v for k, v in dict(globals()).items() if k.startswith("b_")}

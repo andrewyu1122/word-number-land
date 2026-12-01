@@ -1,12 +1,17 @@
 [
  [
-  7,
-  "circle",
-  "button"
+  17,
+  "ship",
+  "boat"
  ],
  [
-  20,
-  "sunglasses",
-  "glasses"
+  25,
+  "steps",
+  "stairs"
+ ],
+ [
+  29,
+  "cup",
+  "coffee"
  ]
 ]
