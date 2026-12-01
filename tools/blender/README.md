@@ -80,3 +80,13 @@ python tools/convert_assets.py dino ./incoming/car
 - `builders_train.py` — the 16 trains on top of the car helpers: engine parts on `body`, the wagon on `car`, wheels + coupling rods on ROOT, guideways
   (monorail beam, maglev slab, gondola cable) un-parented with `static()`. `TRAIN_ACTS`: drive (chimney puffs), toot (two jumps + whistle steam),
   eat (a water tower pops up and pours), sleep, run (smoke streams back; `gondola` swings along its cable, `maglev` hovers). Tunnel: `b_tunnel`, `tunnel_hatch`.
+
+## Shop decorations (Coins, shop and decorating)
+
+```
+tools/blender/rund.sh ./incoming/decor                 # all 40 -> {world}_{item}_idle.png (512px); or: rund.sh <dir> 256 dino_palm sea_chest
+python tools/convert_assets.py decor ./incoming/decor  # -> assets/decor/{world}_{item}.webp (no state suffix)
+```
+
+- `builders_decor.py` — 8 static props per world (no faces, no animation); `render_decor.py` fits the camera to the silhouette
+  (object centred, base just above the bottom edge). New item = `b_{world}_{item}()` + an entry in `DECOR` in index.html + the file in `CORE`.

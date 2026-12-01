@@ -11,6 +11,7 @@ Usage examples (run from the repo root):
   python tools/convert_assets.py mascot  ./incoming/mascot
   python tools/convert_assets.py bosses  ./incoming/bosses
   python tools/convert_assets.py dino    ./incoming/dino           # dinos: {name}_idle/_walk_###/_roar_###, egg_s0..s3, egg_hatch_###
+  python tools/convert_assets.py decor   ./incoming/decor          # shop decorations: {world}_{item}_idle.png -> assets/decor/{world}_{item}.webp
   python tools/convert_assets.py scenes  ./incoming/scenes
 
 Input naming: {name}_idle.png, {name}_sleep.png, {name}_{action}_001.png ... (24 or 12 frames).
@@ -54,6 +55,7 @@ def convert_one(args):
             fr = [prep(f,bb,h) for f in v]
             fr[0].save(out, save_all=True, append_images=fr[1:], duration=42 if len(v)>12 else 60, loop=0, quality=74, method=4)
         else:
+            if outdir.endswith('/decor') and state == 'idle': out = f'{outdir}/{name}.webp'
             prep(v,bb,h).save(out, quality=82, method=4)
     return name
 
@@ -94,6 +96,9 @@ def main():
     names = set()
     for f in glob.glob(f'{src}/**/*.png', recursive=True):
         b = os.path.basename(f)
+        if kind == 'decor':   # decorations: {world}_{item}_idle.png -> assets/decor/{world}_{item}.webp (one still, no state suffix)
+            if b.endswith('_idle.png'): names.add((os.path.dirname(f), b[:-9]))
+            continue
         m = re.match(r'(op_[a-z]+|mascot_xmas|medal_[a-z0-9]+|[A-Za-z0-9]+)_[a-z0-9]+(?:_\d{3})?\.png$', b)
         if m and 'sheet' not in b and 'preview' not in f: names.add((os.path.dirname(f), m.group(1)))
     for folder, name in sorted(names):
