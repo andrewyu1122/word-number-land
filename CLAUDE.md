@@ -77,6 +77,11 @@ Home tile 🎮 → `openArcade()`. All three modes use `quickQ(kind,n)` (one-tap
 - **Duel**: `#duel` overlay split in two halves (top rotated 180°); each player picks their own question kind, first to 7 wins.
 Ideas not built yet: spending stars in a shop to decorate the worlds, shiny (rare) creatures, daily mystery box, more arcade games (falling letters, race).
 
+## Coins, shop and decorating
+- Every star earned also gives 1 coin (`store.coins`; existing players were seeded with stars/3, max 300).
+- The 🛠️ Build button on the home island opens a tray (`renderBuildTray`) with 8 items per world from `DECOR` (id, name, emoji, price). Tap = buy + place; in build mode pieces can be dragged, ✕ returns them to the bag (`store.owned`). Layout in `store.decor[setId]=[{k,x,y}]` (max 14 per world).
+- Art: `assets/decor/{setId}_{itemId}.webp` (static, transparent, convert with `python tools/convert_assets.py decor ./incoming/decor`); until a file exists the emoji from `DECOR` is shown.
+
 ## Medals
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).

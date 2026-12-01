@@ -24,8 +24,8 @@ from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT  = os.path.join(ROOT, 'assets')
-HEIGHT = {'words':320,'letters':176,'upper':176,'num':224,'objects':160,'garden':128,'mascot':288,'bosses':420,'dino':320}
-DEST   = {'words':'words','letters':'letters','upper':'letters_upper','num':'num','objects':'objects','garden':'garden','mascot':'mascot','bosses':'bosses','dino':'dino'}
+HEIGHT = {'words':320,'letters':176,'upper':176,'num':224,'objects':160,'garden':128,'mascot':288,'bosses':420,'dino':320,'decor':192}
+DEST   = {'words':'words','letters':'letters','upper':'letters_upper','num':'num','objects':'objects','garden':'garden','mascot':'mascot','bosses':'bosses','dino':'dino','decor':'decor'}
 PAD = 6
 
 def bbox(paths):
