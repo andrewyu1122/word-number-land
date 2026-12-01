@@ -103,3 +103,11 @@ python tools/convert_assets.py bosses ./incoming/bosses                         
 - Faces are swappable (`feye` / `fmouth` build every look, `face()` / `face_key()` show one); sweat, stars and the ring of stars + birds live in `FX`.
 - The knock-out turns the boss to face the camera and tips it backwards, away from the camera, so the sprite box stays as narrow as the standing boss
   (the game shows boss art with `object-fit: contain`, a wider box would shrink it).
+
+## Look-dev (trial, Dec 2026)
+
+`lookdev.py` holds the shared "soft vinyl toy" recipe from `.claude/skills/toy-lookdev` (three-point light placed relative to the camera, gradient sky,
+matte / gloss / metal materials with a top-to-bottom gradient and an AO node, automatic bevels, EEVEE AO, Standard view transform):
+`lookdev.apply(scene, kind)` after the model is built, `lookdev.mat(name, rgb, kind)` for new materials. All numbers live in `lookdev.P`.
+`lookdev_test.py` renders a saved `.blend` with its own settings and with the new ones (same camera); `lookdev_sheet.py` builds the comparison
+sheets in `tools/review/`. Findings: `tools/review/LOOKDEV.md`. No render script uses it yet.
