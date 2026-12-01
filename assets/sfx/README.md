@@ -14,3 +14,5 @@ tap.mp3     0.08 s  tiny UI click
 roar.mp3    0.8 s   cute cartoon dinosaur roar (friendly, high-pitched, not scary)
 splash.mp3  0.6 s   water splash / bubbles
 neigh.mp3   0.8 s   cute cartoon horse whinny (high, fluttery, friendly — not realistic or scary)
+honk.mp3    0.4 s   cute cartoon car horn, two short "beep beep"s (soft, friendly)
+toot.mp3    0.6 s   cute steam train whistle "toot toot" (breathy, friendly)

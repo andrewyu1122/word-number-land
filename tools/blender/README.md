@@ -55,3 +55,25 @@ python tools/convert_assets.py dino ./incoming/horse
 - `builders_horse.py` — ONE parametric `horse()` (body blob, neck pivot, head + jaw, 4 leg pivots, tail pivot) and the 16 variants as parameter sets
   (colours, proportions, mane / tail style, coat pattern painted per polygon, wings, horn, ankle feathers), the horse actions
   (`HORSE_ACTS`: walk, happy = rear up and neigh, eat, sleep = lying down, run = gallop; pegasus flies) and the barn (`b_barn`, `barn_hatch`).
+
+## Car City (fourth collection) and Train Station (fifth)
+
+```
+# one vehicle: idle + drive / honk / eat / sleep / run with ONE camera (trains: drive / toot / eat / sleep / run)
+"$BL" -b --python tools/blender/render_char.py -- racer car full "$PWD/incoming/car"            # or: preview (8 frames per action, 256px)
+"$BL" -b --python tools/blender/render_char.py -- steam train full "$PWD/incoming/train"
+python tools/blender/sheet.py <preview dir> out.png racer,police 150 drive,honk,eat,sleep,run    # contact sheet (tile size, actions)
+# the "eggs": garage_s0..s3 + garage_hatch_001..024, tunnel_s0..s3 + tunnel_hatch_001..024
+"$BL" -b --python tools/blender/render_barn.py -- "$PWD/incoming/car" garage builders_car.py
+"$BL" -b --python tools/blender/render_barn.py -- "$PWD/incoming/train" tunnel builders_train.py
+# scenes: city, city_2, city_3 / rail, rail_2, rail_3 and their _night versions, bg + fg
+"$BL" -b --python tools/blender/render_scene.py -- city_3_night bg "$PWD/incoming/scenes"
+python tools/convert_assets.py dino ./incoming/car
+```
+
+- `builders_car.py` — the 16 vehicles (body parts hang on one `body` empty that bounces / leans, wheels stay on ROOT), `CAR_ACTS`
+  (drive, honk = two jumps + flashing head lights and sirens, eat = a fuel pump pops up — the digger digs, the dump truck tips, the mixer turns its drum —,
+  sleep = eyes closed + lights out, run = nose down + smoke puffs; `chopper` and `plane` fly) and the garage (`b_garage`, `garage_hatch`).
+  Light materials come from `lmat()` and are put back by `EXTRA_RESTORE` (called from `restore()` in `tail2.py`) before every action.
+- Wheels carry 3 hub nubs and rotors / propellers have 2 blades so 2–4 turns per 24-frame loop never alias.
+- `builders_words5.py` — single words added later (`up`): `BUILDERS=builders_words5.py tools/blender/runw.sh full ./incoming/words up:float`.

@@ -2,6 +2,7 @@
 # Pure additive synthesis with numpy, encoded with ffmpeg. Run from the repo root:
 #   python tools/make_sfx.py                 # everything
 #   python tools/make_sfx.py sfx | music     # one half
+#   python tools/make_sfx.py honk            # just one sound effect
 #   python tools/make_sfx.py pop DIR         # write the three pop candidates (wav) into DIR and print metrics
 import numpy as np, wave, subprocess, os, sys, tempfile
 SR = 44100
@@ -158,6 +159,30 @@ def s_neigh():      # cute cartoon whinny: high voiced glide down with a fast fl
     y += .05 * noise(n, 1500, 5000) * np.exp(-t / .25)       # a little breath at the start
     return y * np.minimum(1, t / .035) * np.minimum(1, (.8 - t) / .3)
 
+def s_honk():       # cute cartoon car horn: two short "beep beep"s, a soft two-note reed (a major third), never harsh
+    n = int(.4 * SR); y = np.zeros(n)
+    for t0, d in ((0.0, .15), (.2, .19)):
+        m = int(d * SR); t = np.arange(m) / SR; b = np.zeros(m)
+        for f, a in ((494, 1.0), (622, .8)):
+            ph = 2 * np.pi * f * t * (1 + .004 * np.sin(2 * np.pi * 6 * t))
+            for k, g in ((1, 1), (2, .5), (3, .32), (4, .14), (5, .07)): b += a * g * np.sin(k * ph)
+        b *= np.minimum(1, t / .012) * np.minimum(1, (d - t) / .03)
+        put(y, t0, b, 1.0)
+    return y
+
+def s_toot():       # cute steam whistle "toot toot": three-note chord with a breathy start and a little pitch scoop
+    n = int(.6 * SR); y = np.zeros(n)
+    for t0, d in ((0.0, .2), (.26, .34)):
+        m = int(d * SR); t = np.arange(m) / SR; b = np.zeros(m)
+        sc = 1 - .05 * np.exp(-t / .025)                    # scoop up into the note
+        for f, a in ((784, 1.0), (988, .75), (1175, .55)):
+            ph = 2 * np.pi * np.cumsum(f * sc * (1 + .006 * np.sin(2 * np.pi * 7 * t))) / SR
+            b += a * (np.sin(ph) + .28 * np.sin(2 * ph) + .08 * np.sin(3 * ph))
+        b = b / 2.3 + .22 * noise(m, 1200, 6000) * (.35 + .65 * np.exp(-t / .05))      # steam hiss, strongest at the start
+        b *= np.minimum(1, t / .02) * np.minimum(1, (d - t) / .07)
+        put(y, t0, b, 1.0)
+    return y
+
 def s_splash():
     n = int(.6 * SR); t = np.arange(n) / SR
     y = svf_bp(noise(n, 250, 5000), 500 + 2200 * np.exp(-t / .12), 1.2) * np.minimum(1, t / .008) * np.exp(-t / .16)
@@ -169,7 +194,7 @@ def s_splash():
 
 SFX = {"pop": (s_pop, .15), "wrong": (s_wrong, .3), "win": (s_win, 1.0), "whoosh": (s_whoosh, .3), "combo": (s_combo, 1.2),
        "crack": (s_crack, .25), "hatch": (s_hatch, 1.5), "chest": (s_chest, 1.0), "star": (s_star, .3), "tap": (s_tap, .08),
-       "roar": (s_roar, .8), "splash": (s_splash, .6), "neigh": (s_neigh, .8)}
+       "roar": (s_roar, .8), "splash": (s_splash, .6), "neigh": (s_neigh, .8), "honk": (s_honk, .4), "toot": (s_toot, .6)}
 
 # ---------- music ----------
 VOICING = {"C": [60, 64, 67], "Am": [57, 60, 64], "F": [57, 60, 65], "G": [59, 62, 67]}
@@ -252,9 +277,10 @@ if __name__ == "__main__":
         for k, y in pop_variants().items():
             y = finish(y, .15); write_wav(os.path.join(sys.argv[2], f"pop_{k}.wav"), y); print("pop_" + k, metrics(y))
         sys.exit()
-    if what in ("all", "sfx"):
+    if what in ("all", "sfx") or what in SFX:
         os.makedirs("assets/sfx", exist_ok=True)
         for name, (fn, dur) in SFX.items():
+            if what in SFX and name != what: continue
             y = finish(fn(), dur); encode(y, f"assets/sfx/{name}.mp3", 96); print(name, metrics(y))
     if what in ("all", "music"):
         os.makedirs("assets/music", exist_ok=True)

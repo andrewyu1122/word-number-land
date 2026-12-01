@@ -2,7 +2,7 @@
 import sys, os
 from PIL import Image, ImageDraw
 src, out, names = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
-FR = (1, 4, 7, 10, 13, 16, 19, 22); ACT = ("eat", "sleep", "run"); T = int(sys.argv[4]) if len(sys.argv) > 4 else 150
+FR = (1, 4, 7, 10, 13, 16, 19, 22); ACT = tuple(sys.argv[5].split(",")) if len(sys.argv) > 5 else ("eat", "sleep", "run"); T = int(sys.argv[4]) if len(sys.argv) > 4 else 150
 W = T * len(FR) + 70; H = T * len(ACT) * len(names)
 im = Image.new('RGB', (W, H), (150, 185, 150)); d = ImageDraw.Draw(im)
 for i, n in enumerate(names):

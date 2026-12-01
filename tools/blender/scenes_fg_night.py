@@ -2,7 +2,7 @@ import bpy, math, random
 from mathutils import Vector
 SC = "__SCENE__"; OUT = "__OUT__"
 NIGHT = SC.endswith("_night"); XMAS = False; BASE = SC.replace("_night", ""); LEVEL = 1
-if BASE.startswith(("island_", "ranch_")): LEVEL = int(BASE.split("_")[1]); BASE = BASE.split("_")[0]
+if BASE.startswith(("island_", "ranch_", "city_", "rail_")): LEVEL = int(BASE.split("_")[1]); BASE = BASE.split("_")[0]
 import os; os.makedirs(OUT, exist_ok=True)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.curves, bpy.data.worlds):
@@ -135,6 +135,22 @@ elif BASE == "ranch":   # Horse Ranch: fence pieces left and right (the middle s
         for x in (-0.15, 0.1): S(0.07, (x, -4.7, 0.07), (1, 1, 0.9), mat((0.9, 0.15, 0.12)))   # fallen apples
     if LEVEL >= 3:
         for x, c in [(-2.45, (0.7, 0.5, 1)), (-1.0, (1, 0.5, 0.2)), (1.65, (0.7, 0.5, 1)), (2.75, (1, 0.85, 0.2))]: flowerfg(x, -4.55, c, 1.0)
+elif BASE == "city":    # Car City: fire hydrant, traffic cones, a road sign, low bushes (the middle stays open)
+    rd = mat((0.92, 0.16, 0.14)); og = mat((1, 0.45, 0.1)); wm = mat((1, 1, 1))
+    Cy(0.1, 0.34, (-2.25, -4.35, 0.17), rd, verts=16); S(0.1, (-2.25, -4.35, 0.35), (1, 1, 0.7), rd); Cy(0.13, 0.04, (-2.25, -4.35, 0.03), rd, verts=16); S(0.03, (-2.25, -4.35, 0.43), (1, 1, 1), rd)
+    for sx in (-1, 1): Cy(0.045, 0.1, (-2.25 + sx*0.12, -4.35, 0.22), mat((0.8, 0.8, 0.84)), (0, rad(90), 0), 10)
+    for x, y, s in [(1.75, -4.25, 1.0), (2.15, -4.6, 0.85)]:
+        Co(0.13*s, 0.42*s, (x, y, 0.22*s), og); To(0.085*s, 0.022*s, (x, y, 0.25*s), wm); B((x, y, 0.015), (0.34*s, 0.34*s, 0.03), og)
+    Cy(0.022, 0.4, (-1.3, -4.2, 0.2), mat((0.7, 0.7, 0.75)), verts=8); Cy(0.15, 0.03, (-1.3, -4.22, 0.4), mat((0.2, 0.5, 0.95)), (rad(90), 0, 0), 20)
+    Co(0.07, 0.02, (-1.3, -4.25, 0.43), wm, (rad(90), 0, 0)); B((-1.3, -4.25, 0.35), (0.035, 0.02, 0.1), wm)                                        # blue sign with a white arrow
+    for x0, n in ((-3.05, 3), (2.6, 3), (0.6, 2)):
+        for k in range(n): S(0.2, (x0 + 0.22*k, -4.7 + 0.05*(k % 2), 0.13 + 0.03*(k % 2)), (1.1, 0.9, 0.8), mat((0.28 + 0.05*(k % 2), 0.62, 0.27)))
+    if LEVEL >= 2:
+        for k in range(3): To(0.14, 0.06, (-0.6, -4.55, 0.06 + 0.115*k), mat((0.1, 0.1, 0.12)))                                                    # tyre stack
+    if LEVEL >= 3:
+        Cy(0.018, 0.5, (1.1, -4.2, 0.25), mat((0.8, 0.8, 0.84)), verts=8)
+        for i in range(4):
+            for j in range(3): B((1.15 + 0.07*i + 0.035, -4.2, 0.47 - 0.07*j), (0.07, 0.015, 0.07), mat((0.1, 0.1, 0.12)) if (i + j) % 2 == 0 else wm)
 # move the props from the design band (y~-4.3) into the camera's real near band (y~8) and scale them up
 K = 3.2
 for o in list(bpy.data.objects):

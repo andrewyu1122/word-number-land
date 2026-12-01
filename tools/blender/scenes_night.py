@@ -2,7 +2,7 @@ import bpy, math, random
 from mathutils import Vector
 SC = "__SCENE__"; OUT = "__OUT__"
 NIGHT = SC.endswith("_night"); XMAS = False; BASE = SC.replace("_night", ""); LEVEL = 1
-if BASE.startswith(("island_", "ranch_")): LEVEL = int(BASE.split("_")[1]); BASE = BASE.split("_")[0]
+if BASE.startswith(("island_", "ranch_", "city_", "rail_")): LEVEL = int(BASE.split("_")[1]); BASE = BASE.split("_")[0]
 import os; os.makedirs(OUT, exist_ok=True)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 for coll in (bpy.data.meshes, bpy.data.materials, bpy.data.lights, bpy.data.cameras, bpy.data.curves, bpy.data.worlds):
@@ -301,6 +301,93 @@ elif BASE == "ranch":   # Horse Ranch: pasture, white fence, red barn far away, 
             x = -15 + 30*k/18; z = 7.3 - 1.6*math.sin(math.pi*k/18)
             bpy.ops.mesh.primitive_cone_add(vertices=3, radius1=0.75, depth=0.06, location=(x, 28, z - 0.45), rotation=(rad(90), 0, rad(180))); o = bpy.context.active_object; o.data.materials.append(mat(fc[k % 6]))
         for k in range(18): Cy(0.03, 30/18*1.03, (-15 + 30*(k + 0.5)/18, 28, 7.3 - 1.6*math.sin(math.pi*(k + 0.5)/18)), mat((0.3, 0.3, 0.3)), (0, rad(90) + math.atan(1.6*math.pi/30*math.cos(math.pi*(k + 0.5)/18)), 0))
+elif BASE == "city":   # Car City: road in front, kerb + sidewalk, colourful houses, traffic light, zebra crossing (levels 2/3 add more)
+    sky((0.84, 0.94, 1.0), (0.36, 0.66, 1.0)); ground((0.34, 0.36, 0.41)); sun.energy = 2.4
+    cm = mat((1, 1, 1), 0.9); cloud(-13, 60, 23, 1.8, cm); cloud(7, 64, 27, 1.5, cm); cloud(25, 58, 22, 1.3, cm)
+    S(1.6, (-5, 74, 33), (1, 1, 1), mat((1, 0.95, 0.6), 0.5, 3.0))
+    crng = random.Random(3)
+    WON = mat((1.0, 0.7, 0.24), 0.5, 1.0); WOFF = mat((0.16, 0.2, 0.36), 0.3); WDAY = mat((0.62, 0.84, 0.98), 0.25)
+    def win(): return (WON if crng.random() < 0.7 else WOFF) if NIGHT else WDAY
+    wh = mat((1, 1, 0.97)); kerb = mat((0.8, 0.8, 0.83)); pave = mat((0.87, 0.84, 0.79)); dk = mat((0.2, 0.21, 0.25))
+    def prism(x, y, z, w, hgt, d, m):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=3, radius=1, depth=d, location=(x, y, z + hgt/3), rotation=(rad(90), 0, 0)); o = bpy.context.active_object
+        o.scale = (w/1.732, hgt/1.5, 1); o.data.materials.append(m); return o
+    for k in range(-9, 10):                                    # centre line dashes (not on the zebra crossing)
+        x = k*5.0 + 1.0
+        if not (1.5 < x < 13.5): B((x, 19, 0.02), (2.6, 0.9, 0.04), wh)
+    for k in range(5): B((3.8 + k*1.9, 21, 0.03), (1.1, 22, 0.05), wh)          # zebra crossing
+    B((0, 33.6, 0.03), (200, 0.5, 0.05), mat((1, 0.85, 0.2)))                   # yellow edge line
+    B((0, 34.6, 0.2), (200, 0.7, 0.4), kerb); plane((0, 45, 0.4), 200, 20, pave)
+    plane((0, 85, 0.42), 400, 60, mat((0.45, 0.76, 0.36)))
+    for (x, y, r, c) in [(-30, 78, 16, (0.42, 0.72, 0.36)), (4, 86, 20, (0.46, 0.76, 0.4)), (38, 76, 15, (0.4, 0.7, 0.34))]: S(r, (x, y, -r*0.5), (1.6, 0.7, 1), mat(c))
+    def house(x, w, h, c, rc, gable):
+        y = 47; z0 = 0.4; m = mat(c); B((x, y, z0 + h/2), (w, 6, h), m)
+        if gable: prism(x, y, z0 + h, w + 0.8, 3.2, 6.6, mat(rc))
+        else: B((x, y, z0 + h + 0.3), (w + 0.5, 6.4, 0.6), mat(rc)); B((x + w*0.25, y + 1, z0 + h + 1.3), (1.0, 1.0, 1.6), mat(rc))
+        fy = y - 3.05
+        B((x - w*0.22, fy, z0 + 1.5), (1.7, 0.2, 3.0), mat(rc)); S(0.12, (x - w*0.22 + 0.55, fy - 0.15, z0 + 1.5), (1, 1, 1), mat((1, 0.85, 0.3)))   # door + knob
+        B((x + w*0.2, fy, z0 + 1.9), (2.2, 0.2, 1.7), wh); B((x + w*0.2, fy - 0.06, z0 + 1.9), (1.9, 0.2, 1.4), win())                               # shop window
+        if not gable: B((x, fy - 0.5, z0 + 3.4), (w - 0.4, 1.1, 0.25), mat(rc), (rad(-18), 0, 0))                                                   # awning
+        nf = int((h - 4.2) // 2.6)
+        for f_ in range(nf):
+            for sx in (-1, 1):
+                zz = z0 + 5.4 + f_*2.6
+                B((x + sx*w*0.23, fy, zz), (1.7, 0.2, 1.7), wh); B((x + sx*w*0.23, fy - 0.06, zz), (1.4, 0.2, 1.4), win())
+    HS = [(-27.5, 7, 8.6, (1.0, 0.56, 0.46), (0.62, 0.22, 0.2), 1), (-20, 7, 10.6, (1.0, 0.84, 0.34), (0.3, 0.5, 0.8), 0), (-12.5, 7, 8.2, (0.56, 0.86, 0.7), (0.85, 0.4, 0.3), 1),
+          (-5, 7, 11.4, (0.56, 0.72, 1.0), (0.92, 0.34, 0.36), 0), (2.5, 7, 9.0, (1.0, 0.66, 0.8), (0.5, 0.36, 0.7), 1), (10, 7, 12.4, (1.0, 0.66, 0.3), (0.3, 0.62, 0.5), 0),
+          (17.5, 7, 9.6, (0.76, 0.68, 1.0), (0.4, 0.3, 0.6), 1), (25, 7, 11.0, (0.42, 0.8, 0.82), (0.9, 0.5, 0.2), 0)]
+    for a in HS: house(*a)
+    def lamp(x):
+        pm = mat((0.25, 0.27, 0.33)); Cy(0.16, 8.6, (x, 35.8, 4.7), pm); B((x, 35.1, 8.9), (0.2, 1.7, 0.2), pm)
+        S(0.5, (x, 34.4, 8.7), (1, 1.2, 0.6), mat((1, 0.93, 0.6), 0.4, 3.5 if NIGHT else 0.3))
+        if NIGHT:
+            ld = bpy.data.lights.new("Lamp", 'POINT'); ld.energy = 2400; ld.color = (1.0, 0.82, 0.5); ld.shadow_soft_size = 0.6
+            lo = bpy.data.objects.new("Lamp", ld); scene.collection.objects.link(lo); lo.location = (x, 33.6, 7.8)
+    lamp(-9); lamp(24.6)
+    Cy(0.2, 6.4, (14.3, 35.6, 3.6), dk); B((14.3, 35.5, 7.6), (1.3, 0.9, 3.5), dk)                          # traffic light
+    for k, (c, e) in enumerate([((1, 0.15, 0.12), 0.25), ((1, 0.8, 0.1), 0.25), ((0.2, 0.95, 0.35), 3.0)]): S(0.42, (14.3, 35.0, 8.7 - k*1.1), (1, 0.5, 1), mat(c, 0.4, e))
+    for (x, s) in ([(-24, 1.5), (20.6, 1.4)] if LEVEL == 1 else [(-2.2, 1.3)]): tree(x, 39, s, (0.36, 0.72, 0.32))
+    if LEVEL >= 2:   # gas station on the left, car wash on the right
+        gr = mat((0.92, 0.2, 0.16)); gx = -17
+        B((gx, 38.6, 6.3), (11.5, 6.4, 0.9), gr); B((gx, 35.35, 6.3), (11.5, 0.1, 0.34), wh)
+        for sx in (-1, 1): Cy(0.3, 5.6, (gx + sx*4.6, 38.6, 3.1), wh)
+        for sx, c in ((-1, (1, 0.8, 0.15)), (1, (0.25, 0.6, 0.95))):
+            B((gx + sx*1.5, 38.2, 0.6), (2.0, 1.6, 0.4), kerb); B((gx + sx*1.5, 38.2, 2.0), (1.3, 1.0, 2.6), mat(c)); B((gx + sx*1.5, 37.66, 2.6), (0.9, 0.1, 0.8), win())
+            Cy(0.07, 1.5, (gx + sx*1.5 + 0.8, 38.0, 1.8), dk); B((gx + sx*1.5 + 0.8, 37.8, 2.6), (0.22, 0.5, 0.3), dk)
+        Cy(0.2, 9.5, (-23.6, 36.2, 5.1), wh); B((-23.6, 36.1, 9.2), (2.6, 0.4, 2.6), gr); S(0.75, (-23.6, 35.8, 9.2), (1, 0.3, 1.3), mat((1, 0.85, 0.2), 0.4, 1.5 if NIGHT else 0.0))   # sign with a drop
+        bl = mat((0.25, 0.6, 0.98)); bx = 20.2
+        for sx in (-1, 1): B((bx + sx*3.6, 38.6, 3.3), (0.9, 5.4, 5.8), bl)
+        B((bx, 38.6, 6.7), (8.1, 5.4, 1.2), bl); B((bx, 41.2, 3.3), (6.4, 0.2, 5.8), mat((0.12, 0.2, 0.4)))
+        B((bx, 36.0, 8.2), (5.4, 0.4, 1.8), mat((0.9, 0.93, 1.0)))
+        for k in range(5): S(0.38 + 0.12*(k % 2), (bx - 1.9 + k*0.95, 35.7, 8.2 + 0.25*math.sin(k*2.0)), (1, 0.4, 1), mat((0.55, 0.85, 1.0), 0.2, 0.35 if NIGHT else 0.0))   # bubbles on the sign
+        for sx in (-1, 1):
+            for k in range(6): Cy(0.75, 0.8, (bx + sx*2.2, 37.4, 0.9 + k*0.8), mat((0.95, 0.3, 0.5) if k % 2 else (1, 0.85, 0.25)), verts=16)
+        for k in range(6): Cy(0.6, 0.72, (bx - 1.8 + k*0.72, 37.0, 5.6), mat((0.3, 0.8, 0.9) if k % 2 else (1, 1, 1)), (0, rad(90), 0), 16)
+    if LEVEL >= 3:   # suspension bridge far left, ferris wheel far right, chequered finish gantry over the road
+        br = mat((0.92, 0.3, 0.22)); by = 76
+        B((-28, by, 19), (60, 3, 1.3), br)
+        for x in (-41, -17):
+            for sy in (-1, 1): B((x, by + sy*1.6, 17), (1.6, 0.9, 34), br)
+            for z in (24, 30): B((x, by, z), (1.4, 3.6, 1.0), br)
+        def cab(x):
+            u = (x + 29) / 12.0; return 21.5 + 12.0*u*u if abs(u) <= 1 else 33.5 - 12.5*(abs(u) - 1)
+        for k in range(48):
+            x0 = -53 + k; x1 = x0 + 1; z0 = cab(x0); z1 = cab(x1)
+            if z0 < 19 or z1 < 19: continue
+            Cy(0.22, math.hypot(1, z1 - z0)*1.05, (x0 + 0.5, by, (z0 + z1)/2), br, (0, rad(90) - math.atan2(z1 - z0, 1), 0), 8)
+            if k % 2 == 0: Cy(0.08, z0 - 19, (x0, by, (z0 + 19)/2), br, (0, 0, 0), 6)
+        for x in (-48, -35, -23, -11): B((x, by, 9.5), (1.8, 2.6, 19), mat((0.7, 0.7, 0.74)))
+        fx, fyy, fz, R = 25.5, 68, 22, 11
+        fm = mat((0.95, 0.95, 1.0), 0.5, 0.5 if NIGHT else 0.0); To(R, 0.3, (fx, fyy, fz), fm, (rad(90), 0, 0)); To(R*0.55, 0.2, (fx, fyy, fz), fm, (rad(90), 0, 0)); S(1.0, (fx, fyy - 0.3, fz), (1, 0.6, 1), mat((1, 0.4, 0.4)))
+        gc = [(0.95, 0.25, 0.3), (1, 0.8, 0.2), (0.3, 0.7, 0.95), (0.4, 0.8, 0.4), (0.95, 0.5, 0.8), (1, 0.55, 0.15)]
+        for k in range(12):
+            a = k*TAU/12 + 0.2; Cy(0.12, R, (fx + R/2*math.cos(a), fyy, fz + R/2*math.sin(a)), fm, (0, rad(90) - a, 0), 8)
+            gx_, gz_ = fx + R*math.cos(a), fz + R*math.sin(a)
+            B((gx_, fyy - 0.5, gz_ - 1.0), (1.9, 1.4, 1.5), mat(gc[k % 6], 0.5, 0.9 if NIGHT else 0.0)); B((gx_, fyy - 0.5, gz_ - 0.1), (2.2, 1.6, 0.3), wh)
+        for sx in (-1, 1): Cy(0.4, 24, (fx + sx*5, fyy + 1, 11), mat((0.5, 0.52, 0.6)), (0, rad(-sx*24.5), 0), 10)
+        for sx in (-1, 1): Cy(0.22, 10.6, (sx*11, 31, 5.3), wh); S(0.4, (sx*11, 31, 10.8), (1, 1, 1), mat((0.95, 0.25, 0.3)))
+        for i in range(22):
+            for j in range(2): B((-10.5 + i*1.0, 31, 9.0 + j*1.0), (1.0, 0.16, 1.0), dk if (i + j) % 2 == 0 else wh)
 
 if XMAS:
     sun.energy = max(sun.energy, 2.8)
