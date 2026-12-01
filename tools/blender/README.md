@@ -90,3 +90,16 @@ python tools/convert_assets.py decor ./incoming/decor  # -> assets/decor/{world}
 
 - `builders_decor.py` — 8 static props per world (no faces, no animation); `render_decor.py` fits the camera to the silhouette
   (object centred, base just above the bottom edge). New item = `b_{world}_{item}()` + an entry in `DECOR` in index.html + the file in `CORE`.
+
+## Bosses (rebuilt Dec 2026)
+
+```
+"$BL" -b --python tools/blender/render_boss.py -- meadow full "$PWD/incoming/bosses"      # or: preview (256 px, every 3rd frame); optional 4th arg: idle,ko
+python tools/convert_assets.py bosses ./incoming/bosses                                    # all six states share ONE crop box; `ko` plays once
+```
+
+- The Nov 2026 boss models only survived as PNGs, so `builders_boss.py` rebuilds the 7 bosses (PAL colours, flat soft light: `LIGHT_K` / `AMBIENT` in
+  `render_boss.py`) and renders every state with one camera: idle, sleep, dance (24), hurt (12), laugh (12), ko (24, last frame = lying down).
+- Faces are swappable (`feye` / `fmouth` build every look, `face()` / `face_key()` show one); sweat, stars and the ring of stars + birds live in `FX`.
+- The knock-out turns the boss to face the camera and tips it backwards, away from the camera, so the sprite box stays as narrow as the standing boss
+  (the game shows boss art with `object-fit: contain`, a wider box would shrink it).

@@ -53,7 +53,8 @@ def convert_one(args):
         out = f'{outdir}/{name}_{state}.webp'
         if isinstance(v, list):
             fr = [prep(f,bb,h) for f in v]
-            fr[0].save(out, save_all=True, append_images=fr[1:], duration=42 if len(v)>12 else 60, loop=0, quality=74, method=4)
+            once = outdir.endswith('/bosses') and state == 'ko'          # the boss knock-out plays once and stays on its last frame (lying down)
+            fr[0].save(out, save_all=True, append_images=fr[1:], duration=42 if len(v)>12 else 60, loop=1 if once else 0, quality=74, method=4)
         else:
             if outdir.endswith('/decor') and state == 'idle': out = f'{outdir}/{name}.webp'
             prep(v,bb,h).save(out, quality=82, method=4)
