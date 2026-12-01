@@ -70,6 +70,13 @@ and writes animated WebP. Then:
 - After a success the game auto-advances (`autoNext`) as soon as the voice finishes (+0.2 s).
 - Little mode ABC level 1 is "Pop the letters": floating bubbles; a popped letter says its name + sound and shows a picture that starts with it.
 
+## Arcade (added when the kid got bored of the question → star loop)
+Home tile 🎮 → `openArcade()`. All three modes use `quickQ(kind,n)` (one-tap questions: `m1..m5` maths, `word` picture→word, `letter` picture→first letter, `abc` letter match, `mix`).
+- **Blitz**: 60 s, +10 × combo multiplier (×1–×5), a wrong answer costs 2 s; best score in `store.best.blitz`.
+- **Boss Battle**: the 7 map bosses; boss HP 10 (+2 per earlier win, `store.bossWins`), 3 hearts, a time bar per question that gets shorter each win.
+- **Duel**: `#duel` overlay split in two halves (top rotated 180°); each player picks their own question kind, first to 7 wins.
+Ideas not built yet: spending stars in a shop to decorate the worlds, shiny (rare) creatures, daily mystery box, more arcade games (falling letters, race).
+
 ## Medals
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).
