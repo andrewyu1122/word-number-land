@@ -244,7 +244,8 @@ def b_celery():
 def b_eggplant():
     """long dark-purple teardrop with a green spiky cap and stem (v1 was read as a plum)"""
     P = (0.3, 0.1, 0.4); G = (0.25, 0.6, 0.22)
-    for (x, z, r) in [(0.0, 0.62, 0.6), (0.03, 1.0, 0.56), (0.1, 1.4, 0.46), (0.2, 1.75, 0.36), (0.32, 2.05, 0.28)]: S(r, (x, 0, z), (1, 1, 1.05), P)
+    for k in range(15):                                                   # one smooth teardrop: closely packed spheres, no lumps (v2 with 5 lumps was read as grapes)
+        t = k / 14.0; S(0.62 - 0.36 * t ** 1.5, (0.34 * t * t, 0, 0.62 + 1.45 * t), (1, 1, 1), P)
     S(0.12, (-0.25, -0.46, 1.1), (0.7, 0.4, 2.2), (0.6, 0.4, 0.75), rot=(0, rad(8), 0))
     for k in range(6): a = k * TAU / 6; Co(0.13, 0.42, (0.36 + 0.2 * math.cos(a), 0.2 * math.sin(a), 2.14), G, (rad(155) * math.sin(a), rad(-155) * math.cos(a) + rad(12), 0), None, 0.0, 8)
     S(0.24, (0.38, 0, 2.3), (1, 1, 0.5), G); pth([(0.38, 0, 2.3), (0.46, 0, 2.6), (0.62, 0, 2.75)], 0.08, (0.2, 0.48, 0.18))
@@ -349,4 +350,46 @@ def b_owl():
     Co(0.13, 0.26, (0, -0.72, 1.6), OR, (rad(150), 0, 0), None, 0.0, 8); S(0.1, (0, -0.68, 1.7), (1, 0.7, 0.7), OR)
     eyes(1.8, -0.62, 0.33, 0.17)
     return finish(2.35, maxw=2.9, turn=-28, H={"wings": wings, "flap": 38})
+def b_toe():
+    """five fat toes in a row at the front of a bare foot, each with a little nail; the big toe is huge, carries the face and has a sparkle
+    (v1, a foot seen from above with a red patch, was read as a button)"""
+    SK = (1.0, 0.78, 0.62); SK2 = (0.9, 0.62, 0.48); NL = (1.0, 0.92, 0.9)
+    S(0.9, (0.25, 0.75, 0.5), (1.3, 0.85, 0.55), SK); RB((0.25, 1.35, 0.7), (1.7, 0.6, 1.1), (0.25, 0.55, 0.95), lv=2)
+    for i, (x, r) in enumerate([(-0.75, 0.42), (-0.05, 0.25), (0.42, 0.22), (0.84, 0.2), (1.22, 0.17)]):
+        y0 = -0.35 + 0.12 * i
+        cap((x, 0.5, r), (x, y0, r), r, SK); S(r * 0.6, (x, y0 - 0.02, r * 1.78), (1, 1.1, 0.35), NL)
+        if i: S(0.05, (x - r - 0.03, y0 + 0.2, 0.12), (0.6, 2.5, 1.5), SK2)
+    for (x, z, r) in [(-0.75, 1.35, 0.2), (-1.15, 1.1, 0.1), (-0.35, 1.2, 0.09)]:
+        o = Fp(starpts(r, r * 0.42, 4), (x, -0.35, z), 0.05, "gold"); o.data.materials[0] = mat((1.0, 0.85, 0.2), 0.3, 1.6)
+    face(0.5, -0.78, 0.16, 0.095, x=-0.75, mouth_dz=0.22, mr=0.08)
+    return finish(1.9, maxw=3.0, turn=-25)
+def b_rice():
+    """a blue-rimmed bowl heaped high with white rice - every grain shows - a pair of chopsticks across it and a wisp of steam"""
+    BW = (0.25, 0.5, 0.92); rr = random.Random(8)
+    Co(0.55, 0.75, (0, 0, 0.45), "white", (0, 0, 0), None, 1.0, 36); Cy(0.5, 0.12, (0, 0, 0.06), "white", verts=28); To(1.0, 0.06, (0, 0, 0.83), BW)
+    for k in range(10): a = k * TAU / 10; S(0.08, (0.86 * math.cos(a), 0.86 * math.sin(a), 0.55), (1, 1, 1), BW)
+    S(0.93, (0, 0, 0.85), (1, 1, 0.6), (0.97, 0.97, 0.93))
+    for k in range(150):
+        a = rr.uniform(0, TAU); u = rr.uniform(0, 1) ** 0.6; d = 0.92 * u; z = 0.85 + 0.56 * math.sqrt(max(0.0, 1 - u * u))
+        S(0.055, (d * math.cos(a), d * math.sin(a), z), (1, 2.2, 1), "white" if k % 3 else (0.93, 0.93, 0.88), rot=(rr.uniform(-0.6, 0.6), rr.uniform(-0.6, 0.6), rr.uniform(0, 3)), seg=8, ring=6)
+    for dx in (-0.07, 0.07): cap((0.25 + dx, -1.0, 0.92), (1.25 + dx, 0.35, 1.25), 0.035, (0.75, 0.2, 0.15), None, 8)
+    for (x, z, r) in [(-0.25, 1.75, 0.1), (-0.15, 2.0, 0.13), (-0.3, 2.28, 0.1)]: S(r, (x, 0, z), (1, 0.6, 1.3), (0.95, 0.97, 1.0))
+    face(0.5, -0.82, 0.2, 0.11, mouth_dz=0.24, mr=0.09)
+    return finish(2.2, maxw=3.0, turn=-22)
+def b_sky():
+    """a wide piece of blue sky over two small green hills: fluffy clouds, the sun peeking round one, two birds and a kite
+    (v1 was a tilted blue disc)"""
+    BL = (0.42, 0.7, 1.0); W = (1, 1, 1); G = (0.35, 0.7, 0.3)
+    B((0, 0.15, 1.3), (3.0, 0.22, 2.3), BL, bevel=0.1); B((0, 0.1, 2.0), (2.9, 0.2, 0.8), (0.55, 0.8, 1.0), bevel=0.08)
+    for (x, r) in [(-0.8, 0.7), (0.75, 0.85)]: S(r, (x, 0.05, 0.12), (1.5, 0.35, 0.62), G)
+    def cl(x, z, s):
+        for (dx, dz, r) in [(0, 0, 0.3), (-0.32, -0.05, 0.22), (0.32, -0.04, 0.24), (0.12, 0.17, 0.2), (-0.15, 0.14, 0.18)]: S(r * s, (x + dx * s, -0.08, z + dz * s), (1, 0.55, 1), W)
+    o = S(0.3, (1.0, 0.0, 2.05), (1, 0.3, 1), "yellow"); o.data.materials[0] = mat((1.0, 0.85, 0.15), 0.4, 0.6)
+    for k in range(10): a = k * TAU / 10; S(0.055, (1.0 + 0.42 * math.cos(a), 0.0, 2.05 + 0.42 * math.sin(a)), (1, 0.4, 1), "yellow")
+    cl(0.72, 1.82, 0.95); cl(-0.85, 2.0, 1.1); cl(-0.2, 0.95, 0.7); cl(1.0, 0.95, 0.6)
+    for (x, z) in [(-0.2, 2.1), (0.15, 1.9)]:
+        for sx in (-1, 1): cap((x, -0.05, z), (x + sx * 0.14, -0.05, z + 0.08), 0.022, "ink", None, 6)
+    Fp([(0, 0.2), (0.14, 0), (0, -0.24), (-0.14, 0)], (-1.15, -0.05, 1.25), 0.03, (0.95, 0.25, 0.3)); pth([(-1.15, -0.05, 1.0), (-1.08, -0.05, 0.8), (-1.16, -0.05, 0.62)], 0.012, "white")
+    face(1.42, 0.03, 0.26, 0.13, mouth_dz=0.34, mr=0.12)
+    return finish(2.3, maxw=3.0, turn=-38)
 BUILD = {k[2:]: v for k, v in dict(globals()).items() if k.startswith("b_")}
