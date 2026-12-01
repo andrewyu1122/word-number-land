@@ -64,6 +64,8 @@ else:
     for kk,v in (("shadow_ray_count",2),("shadow_step_count",4)):
         if hasattr(scene.eevee,kk): setattr(scene.eevee,kk,v)
     scene.camera=cam; scene.frame_set(1)
+    if globals().get('LOOKDEV'):       # toy look-dev (.claude/skills/toy-lookdev): lights, sky, materials, bevels, AO - the camera stays as fitted above
+        import sys as _sys; _sys.path.insert(0, PIPE); import lookdev as _ld; _ld.apply(scene, LOOKDEV, cam)
     if DO_IDLE:
         scene.render.filepath=f"{OUTDIR}/{PREFIX}_idle.png"; bpy.ops.render.render(write_still=True)
     if DO_ANIM:

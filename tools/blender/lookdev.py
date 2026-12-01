@@ -22,7 +22,7 @@ P = dict(
     metal=dict(rough=0.30, spec=0.5, sss=0.0, coat=0.0, metal=1.0),
     grad=0.07,                    # top of a part is this much lighter than its bottom
     sat_boost=1.05,               # flat colours get this much more saturation: the stronger fill would otherwise wash pale colours out
-    import_lift=1.3,              # converted emission imports: their texture already has shading painted in, so lift it or they come out dark
+    import_lift=1.2,              # converted emission imports: their texture already has shading painted in, so lift it or they come out dark
     white_from=0.80,              # colours whose darkest channel is above this count as white: (almost) no AO / gradient, or they go grey
     exposure=dict(word=1.0, letter=1.6, number=1.25),   # light multiplier per FAMILY (letters and numbers have always been lit harder)
     ao_dist=0.4, ao_floor=0.78,  # contact darkening: base colour is multiplied by ao_floor .. 1
