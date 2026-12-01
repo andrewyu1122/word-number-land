@@ -388,6 +388,88 @@ elif BASE == "city":   # Car City: road in front, kerb + sidewalk, colourful hou
         for sx in (-1, 1): Cy(0.22, 10.6, (sx*11, 31, 5.3), wh); S(0.4, (sx*11, 31, 10.8), (1, 1, 1), mat((0.95, 0.25, 0.3)))
         for i in range(22):
             for j in range(2): B((-10.5 + i*1.0, 31, 9.0 + j*1.0), (1.0, 0.16, 1.0), dk if (i + j) % 2 == 0 else wh)
+elif BASE == "rail":   # Train Station: track + sleepers in front, small country station, signal, far mountains (levels 2/3 add more)
+    sky((0.86, 0.95, 1.0), (0.38, 0.68, 1.0)); ground((0.48, 0.78, 0.36)); sun.energy = 2.4
+    cm = mat((1, 1, 1), 0.9); cloud(-16, 62, 24, 1.7, cm); cloud(5, 66, 28, 1.5, cm); cloud(26, 58, 22, 1.3, cm)
+    S(1.6, (9, 74, 33), (1, 1, 1), mat((1, 0.95, 0.6), 0.5, 3.0))
+    crng = random.Random(5)
+    WON = mat((1.0, 0.7, 0.24), 0.5, 1.0); WDAY = mat((0.62, 0.84, 0.98), 0.25)
+    def win(): return WON if NIGHT else WDAY
+    wh = mat((1, 1, 0.97)); dk = mat((0.2, 0.21, 0.25)); wood = mat((0.42, 0.27, 0.15)); steel = mat((0.62, 0.64, 0.7), 0.35)
+    plane((0, 16, 0.01), 400, 21, mat((0.72, 0.66, 0.56)))                                   # ballast
+    for k in range(60): S(crng.uniform(0.25, 0.5), (crng.uniform(-28, 28), crng.uniform(6.5, 26), 0.0), (1.3, 1, 0.25), mat((0.64, 0.58, 0.5) if k % 2 else (0.8, 0.74, 0.64)))
+    for k in range(-16, 17): B((k*2.3, 16, 0.12), (0.95, 13.5, 0.24), wood)                  # sleepers
+    for y in (11.2, 20.8): B((0, y, 0.38), (200, 0.5, 0.3), steel); B((0, y, 0.22), (200, 0.9, 0.08), mat((0.4, 0.42, 0.48)))
+    for (x, r, h, c) in [(-34, 17, 26, (0.56, 0.64, 0.82)), (-8, 22, 34, (0.5, 0.58, 0.78)), (22, 18, 28, (0.58, 0.66, 0.84)), (44, 15, 22, (0.52, 0.6, 0.8))]:   # far mountains with snow caps
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r, depth=h, location=(x, 118, h/2 - 1)); o = bpy.context.active_object; o.data.materials.append(mat(c)); smooth(o)
+        bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=r*0.3, depth=h*0.3, location=(x, 117.6, h*0.85 - 0.9)); o = bpy.context.active_object; o.data.materials.append(mat((1, 1, 1))); smooth(o)
+    for (x, y, r, c) in [(-26, 80, 15, (0.42, 0.72, 0.36)), (10, 88, 19, (0.46, 0.76, 0.4)), (40, 78, 14, (0.4, 0.7, 0.34))]: S(r, (x, y, -r*0.5), (1.6, 0.7, 1), mat(c))
+    def prism(x, y, z, w, hgt, d, m):
+        bpy.ops.mesh.primitive_cylinder_add(vertices=3, radius=1, depth=d, location=(x, y, z + hgt/3), rotation=(rad(90), 0, 0)); o = bpy.context.active_object
+        o.scale = (w/1.732, hgt/1.5, 1); o.data.materials.append(m); return o
+    def lamp(x, y=33.2, h=7.2):
+        pm = mat((0.2, 0.3, 0.26)); Cy(0.14, h, (x, y, h/2 + 1.0), pm); S(0.2, (x, y, h + 1.0), (1, 1, 1), pm)
+        S(0.48, (x, y, h + 1.5), (1, 1, 1.1), mat((1, 0.93, 0.6), 0.4, 3.5 if NIGHT else 0.3)); Co(0.5, 0.4, (x, y, h + 2.1), pm)
+        if NIGHT:
+            ld = bpy.data.lights.new("Lamp", 'POINT'); ld.energy = 900; ld.color = (1.0, 0.82, 0.5); ld.shadow_soft_size = 0.6
+            lo = bpy.data.objects.new("Lamp", ld); scene.collection.objects.link(lo); lo.location = (x, y - 1.6, h + 0.6)
+    # platform + station house on the left
+    B((-17, 36, 0.5), (26, 8, 1.0), mat((0.84, 0.82, 0.78))); B((-17, 32.1, 1.02), (26, 0.5, 0.06), mat((1, 0.85, 0.2)))
+    cream = mat((1.0, 0.92, 0.74)); red = mat((0.8, 0.26, 0.2))
+    B((-18, 38, 4.2), (12, 5, 6.4), cream); prism(-18, 38, 7.4, 14.5, 4.0, 6.4, red); B((-18, 35.2, 7.6), (14.2, 1.2, 0.3), red, (rad(-14), 0, 0))
+    B((-18, 35.45, 2.7), (2.0, 0.2, 3.4), mat((0.36, 0.56, 0.5))); S(0.13, (-17.4, 35.3, 2.6), (1, 1, 1), mat((1, 0.85, 0.3)))
+    for x in (-22, -14): B((x, 35.45, 3.9), (2.2, 0.2, 2.0), wh); B((x, 35.4, 3.9), (1.8, 0.2, 1.6), win())
+    Cy(0.95, 0.3, (-18, 35.3, 8.6), wh, (rad(90), 0, 0)); Cy(0.8, 0.32, (-18, 35.28, 8.6), mat((1, 0.98, 0.9), 0.4, 1.2 if NIGHT else 0.0), (rad(90), 0, 0))            # clock
+    B((-18, 35.08, 8.85), (0.1, 0.06, 0.6), dk); B((-17.8, 35.08, 8.6), (0.45, 0.06, 0.1), dk)
+    B((-9.5, 34.6, 4.2), (3.4, 0.2, 1.1), mat((0.2, 0.42, 0.7))); B((-9.5, 34.5, 4.2), (2.8, 0.2, 0.3), wh)                                                    # station name board
+    for x in (-10.8, -8.2): Cy(0.1, 3.4, (x, 34.7, 2.7), wh)
+    B((-25.5, 34.6, 1.6), (2.6, 0.9, 0.2), wood); B((-25.5, 35.0, 2.2), (2.6, 0.15, 0.9), wood)
+    for sx in (-1, 1): B((-25.5 + sx*1.1, 34.6, 1.25), (0.16, 0.8, 0.5), dk)                                                                                   # bench
+    lamp(-27.5); lamp(-6.2)
+    # signal on the right
+    Cy(0.18, 8.5, (9.5, 28.5, 4.25), dk); B((9.5, 28.4, 8.6), (1.25, 0.8, 2.7), dk); B((9.5, 28.4, 10.1), (1.6, 1.0, 0.3), dk)
+    for k, (c, e) in enumerate([((1, 0.15, 0.12), 0.25), ((0.2, 0.95, 0.35), 3.0)]): S(0.42, (9.5, 27.95, 9.2 - k*1.2), (1, 0.5, 1), mat(c, 0.4, e))
+    for k in range(4): B((9.5, 28.45, 1.0 + k*0.9), (0.44, 0.44, 0.45), wh if k % 2 else dk)
+    for k in range(-14, 15):                                                                                                                                  # fence behind the track
+        if -31 < k*2.6 < -3: continue
+        B((k*2.6, 29.6, 0.8), (0.24, 0.24, 1.6), wh)
+    for z in (0.6, 1.2):
+        B((16, 29.6, z), (38, 0.1, 0.22), wh); B((-45, 29.6, z), (28, 0.1, 0.22), wh)
+    for (x, y, s) in [(25.5, 44, 2.2), (3.5, 50, 2.0), (-33, 46, 2.3)]: tree(x, y, s)
+    for k in range(16):
+        x = crng.uniform(-3, 28); y = crng.uniform(30.5, 36); c = crng.choice([(1, 1, 1), (1, 0.85, 0.2), (1, 0.5, 0.6)])
+        Cy(0.04, 0.4, (x, y, 0.2), mat((0.3, 0.6, 0.25))); S(0.16, (x, y, 0.45), (1, 1, 0.6), mat(c))
+    if LEVEL >= 2:   # water tower + level-crossing barrier on the right
+        tw = mat((0.62, 0.4, 0.22)); tx, ty = 19.5, 34
+        for sx in (-1, 1):
+            for sy in (-1, 1): Cy(0.22, 7.6, (tx + sx*1.6, ty + sy*1.2, 3.8), tw, (rad(-sy*5), rad(sx*5), 0), 8)
+        for z in (2.6, 5.2): B((tx, ty - 1.3, z), (3.6, 0.16, 0.2), tw)
+        Cy(2.6, 3.4, (tx, ty, 9.3), mat((0.72, 0.46, 0.25)), verts=20)
+        for z in (8.1, 9.3, 10.5): To(2.62, 0.09, (tx, ty, z), dk)
+        Co(2.9, 1.8, (tx, ty, 11.9), mat((0.7, 0.24, 0.2))); S(0.25, (tx, ty, 12.9), (1, 1, 1), mat((1, 0.85, 0.3)))
+        B((tx - 2.8, ty - 0.6, 7.9), (2.6, 0.3, 0.3), steel, (0, rad(-20), 0)); B((tx - 4.0, ty - 0.6, 6.9), (0.3, 0.3, 1.4), steel)                              # spout
+        bx = 14.2
+        B((bx, 27.2, 1.0), (0.9, 0.9, 2.0), wh); B((bx, 27.2, 2.1), (1.1, 1.1, 0.25), mat((0.9, 0.2, 0.2)))
+        for k in range(8): B((bx + 1.0 + k*1.1, 27.1, 2.0 + k*0.5), (1.24, 0.22, 0.36), mat((0.92, 0.18, 0.16)) if k % 2 == 0 else wh, (0, rad(-24.5), 0))        # raised boom
+        S(0.3, (bx, 26.7, 1.6), (1, 0.5, 1), mat((1, 0.15, 0.12), 0.4, 2.5 if NIGHT else 0.3))
+        Cy(0.13, 6.0, (12.4, 28.6, 3.0), wh)
+        for a in (38, -38): B((12.4, 28.4, 5.6), (3.2, 0.16, 0.5), wh, (0, rad(a), 0)); B((12.4, 28.34, 5.6), (3.2, 0.1, 0.16), mat((0.9, 0.2, 0.2)), (0, rad(a), 0))
+    if LEVEL >= 3:   # stone viaduct far away, turntable, hot-air balloons
+        st = mat((0.8, 0.74, 0.64)); vy = 70
+        B((6, vy, 14.5), (74, 3.4, 2.0), st); B((6, vy - 1.75, 15.8), (74, 0.3, 0.9), mat((0.7, 0.64, 0.55)))
+        for k in range(-3, 6):
+            x = 6 + k*8.0; B((x, vy, 6.75), (2.2, 3.2, 13.5), st)
+            S(1.0, (x, vy, 13.5), (4.0, 1.6, 3.4), st)                                    # haunches: neighbouring ones meet -> pointed arches
+        B((27, vy, 16.6), (5.0, 1.6, 1.6), mat((0.85, 0.25, 0.2))); B((23.2, vy, 16.9), (2.2, 1.5, 2.2), mat((0.2, 0.42, 0.7))); Cy(0.3, 1.0, (28.6, vy, 17.8), dk)    # a tiny train on the viaduct
+        for k in range(3): S(0.5 + 0.15*k, (28.8 + 0.9*k, vy, 18.9 + 0.7*k), (1, 1, 1), cm)
+        Cy(4.6, 0.5, (2.5, 39, 0.3), mat((0.6, 0.6, 0.64)), verts=40); Cy(4.2, 0.56, (2.5, 39, 0.32), mat((0.5, 0.36, 0.22)), verts=40)                         # turntable
+        for sy in (-1, 1): B((2.5, 39 + sy*0.9, 0.7), (8.2, 0.26, 0.22), steel, (0, 0, rad(18)))
+        for k in range(-3, 4): B((2.5 + k*1.1*math.cos(rad(18)), 39 + k*1.1*math.sin(rad(18)), 0.62), (0.4, 2.6, 0.1), wood, (0, 0, rad(18)))
+        bc = [((0.95, 0.3, 0.3), (1, 0.85, 0.25)), ((0.3, 0.62, 0.95), (1, 1, 1)), ((0.6, 0.4, 0.9), (1, 0.6, 0.75))]
+        for i, (x, y, z, s) in enumerate([(-5, 62, 30, 2.6), (17, 76, 36, 2.0), (-30, 82, 34, 1.8)]):
+            S(s, (x, y, z), (1, 1, 1.15), mat(bc[i][0], 0.5, 0.3 if NIGHT else 0.0))
+            for k in range(4): S(s*1.005, (x, y, z), (0.24, 1, 1.15), mat(bc[i][1], 0.5, 0.3 if NIGHT else 0.0), (0, 0, k*math.pi/4))
+            Co(s*0.55, s*0.9, (x, y, z - s*1.25), mat(bc[i][0]), (math.pi, 0, 0)); B((x, y, z - s*2.05), (s*0.42, s*0.42, s*0.36), mat((0.6, 0.4, 0.2)))
 
 if XMAS:
     sun.energy = max(sun.energy, 2.8)

@@ -151,6 +151,23 @@ elif BASE == "city":    # Car City: fire hydrant, traffic cones, a road sign, lo
         Cy(0.018, 0.5, (1.1, -4.2, 0.25), mat((0.8, 0.8, 0.84)), verts=8)
         for i in range(4):
             for j in range(3): B((1.15 + 0.07*i + 0.035, -4.2, 0.47 - 0.07*j), (0.07, 0.015, 0.07), mat((0.1, 0.1, 0.12)) if (i + j) % 2 == 0 else wm)
+elif BASE == "rail":    # Train Station: a little signal sign, suitcases, flowers, a switch lever (the middle stays open)
+    wm = mat((1, 1, 1)); dkm = mat((0.16, 0.16, 0.2)); rdm = mat((0.9, 0.18, 0.16))
+    Cy(0.022, 0.4, (-2.3, -4.25, 0.2), wm, verts=8)                                                                    # round signal sign
+    Cy(0.14, 0.03, (-2.3, -4.27, 0.42), rdm, (rad(90), 0, 0), 20); B((-2.3, -4.3, 0.42), (0.2, 0.02, 0.05), wm)
+    for (x, y, w, h, c, a) in [(-1.35, -4.45, 0.42, 0.3, (0.62, 0.36, 0.18), 8), (-1.0, -4.65, 0.3, 0.22, (0.25, 0.5, 0.8), -12)]:   # suitcases
+        B((x, y, h/2 + 0.01), (w, 0.16, h), mat(c), (0, 0, rad(a)))
+        for sx in (-1, 1): B((x + sx*w*0.3, y - 0.085, h/2 + 0.01), (0.04, 0.02, h), mat((0.95, 0.8, 0.4)), (0, 0, rad(a)))
+        To(0.06, 0.015, (x, y, h + 0.03), dkm, (rad(90), 0, rad(a)))
+    B((1.9, -4.35, 0.03), (0.4, 0.3, 0.06), dkm); Cy(0.025, 0.46, (1.98, -4.35, 0.26), dkm, (0, rad(22), 0), 8); S(0.06, (2.07, -4.35, 0.48), (1, 1, 1), rdm)     # switch lever
+    B((1.9, -4.35, 0.09), (0.16, 0.16, 0.08), mat((0.9, 0.75, 0.2)))
+    for x, c in [(-2.75, (1, 0.85, 0.2)), (-1.9, (1, 1, 1)), (-0.45, (1, 0.45, 0.55)), (0.7, (1, 0.85, 0.2)), (1.35, (1, 1, 1)), (2.6, (1, 0.45, 0.55))]: flowerfg(x, -4.75, c, 0.9)
+    for x in (-2.55, -0.2, 0.95, 2.4, 2.85): tuft(x + random.uniform(-0.1, 0.1), random.uniform(-4.9, -4.5), random.uniform(0.6, 0.8), (0.3, 0.66, 0.26))
+    if LEVEL >= 2:
+        Cy(0.13, 0.26, (-0.7, -4.3, 0.13), mat((0.55, 0.36, 0.2)), verts=16)                                             # a little barrel
+        for z in (0.06, 0.2): To(0.132, 0.012, (-0.7, -4.3, z), dkm)
+    if LEVEL >= 3:
+        Cy(0.012, 0.42, (1.2, -4.2, 0.21), dkm, verts=6); S(0.1, (1.2, -4.2, 0.48), (1, 1, 1.15), mat((0.95, 0.3, 0.3)))   # a balloon on a stick
 # move the props from the design band (y~-4.3) into the camera's real near band (y~8) and scale them up
 K = 3.2
 for o in list(bpy.data.objects):

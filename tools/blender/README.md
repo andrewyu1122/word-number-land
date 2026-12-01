@@ -77,3 +77,6 @@ python tools/convert_assets.py dino ./incoming/car
   Light materials come from `lmat()` and are put back by `EXTRA_RESTORE` (called from `restore()` in `tail2.py`) before every action.
 - Wheels carry 3 hub nubs and rotors / propellers have 2 blades so 2–4 turns per 24-frame loop never alias.
 - `builders_words5.py` — single words added later (`up`): `BUILDERS=builders_words5.py tools/blender/runw.sh full ./incoming/words up:float`.
+- `builders_train.py` — the 16 trains on top of the car helpers: engine parts on `body`, the wagon on `car`, wheels + coupling rods on ROOT, guideways
+  (monorail beam, maglev slab, gondola cable) un-parented with `static()`. `TRAIN_ACTS`: drive (chimney puffs), toot (two jumps + whistle steam),
+  eat (a water tower pops up and pours), sleep, run (smoke streams back; `gondola` swings along its cable, `maglev` hovers). Tunnel: `b_tunnel`, `tunnel_hatch`.
