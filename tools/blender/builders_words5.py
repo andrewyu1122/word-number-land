@@ -156,4 +156,37 @@ def b_ramp():
             Cy(0.08, 0.07, (x, y, 0.08), "yellow", (R90, 0, rad(12)), None, 14)
     face(0.62, -0.93, 0.2, 0.11, x=0.95, mouth_dz=0.26, mr=0.1)
     return finish(2.0, maxw=3.3, turn=6)
+def b_koala():
+    """grey koala hugging a tree branch: huge fluffy round ears, big black oval nose, pale chest (v1 was read as a mouse)"""
+    G = (0.62, 0.64, 0.68); W = (0.97, 0.97, 0.98); TR = (0.5, 0.33, 0.18)
+    Cy(0.2, 2.6, (0.55, 0.15, 1.3), TR, verts=14); cap((0.55, 0.15, 2.0), (1.15, 0.15, 2.5), 0.09, TR)
+    for (x, z, a) in [(1.2, 2.62, 30), (0.95, 2.72, -20), (1.38, 2.38, 70), (0.32, 2.72, -40), (0.75, 2.85, 10)]: S(0.2, (x, 0.15, z), (0.45, 0.25, 1.1), (0.4, 0.66, 0.42), rot=(0, rad(a), 0))
+    S(0.52, (0, 0, 0.75), (0.95, 0.85, 1.1), G); S(0.36, (0, -0.2, 0.72), (0.85, 0.6, 0.95), W)
+    S(0.55, (0, -0.05, 1.7), (1.08, 0.95, 0.92), G)
+    for sx in (-1, 1):
+        S(0.34, (sx * 0.62, 0.02, 2.05), (1, 0.45, 1), G); S(0.22, (sx * 0.62, -0.1, 2.05), (1, 0.35, 1), W)
+        for k in range(5): a = rad(40 + 25 * k) if sx > 0 else rad(140 - 25 * k); S(0.09, (sx * 0.62 + 0.34 * math.cos(a), -0.04, 2.05 + 0.34 * math.sin(a) * 0.9), (1, 0.6, 1), W)
+        cap((sx * 0.28, -0.05, 0.42), (sx * 0.42, -0.3, 0.16), 0.14, G); S(0.06, (sx * 0.42, -0.42, 0.14), (1.6, 0.8, 0.6), "ink")
+    cap((0.4, -0.05, 1.12), (0.62, -0.1, 1.3), 0.13, G); S(0.06, (0.7, -0.08, 1.34), (1.4, 1, 0.6), "ink")
+    cap((-0.42, -0.05, 1.1), (-0.62, -0.25, 0.75), 0.13, G)
+    S(0.19, (0, -0.57, 1.62), (0.85, 0.55, 1.25), (0.05, 0.05, 0.06))
+    for sx in (-1, 1): S(0.07, (sx * 0.36, -0.5, 1.5), (1.2, 0.4, 0.8), (1.0, 0.7, 0.75))
+    eyes(1.84, -0.5, 0.27, 0.085); smile(1.38, -0.53, 0.09, tongue=False)
+    return finish(2.45, maxw=3.0, turn=-26)
+def b_square():
+    """a plain thick blue square standing on one side, four equal sides and four sharp corners (v1, a red frame inside a frame, was read as a stamp)"""
+    C = (0.2, 0.5, 0.98); L = 1.9
+    B((0, 0, L / 2), (L, 0.34, L), C, bevel=0.03)
+    for sx in (-1, 1):
+        for sz in (-1, 1): B((sx * (L / 2 - 0.13), -0.18, L / 2 + sz * (L / 2 - 0.13)), (0.14, 0.03, 0.14), (0.55, 0.78, 1.0))          # a light dot in each corner
+    face(L / 2 + 0.18, -0.19, 0.3, 0.16, mouth_dz=0.42, mr=0.16)
+    return finish(2.0, maxw=2.6, turn=-40)
+def b_circle():
+    """a plain thick red disc standing on its edge, nothing on it but the face (v1 was read as a button)"""
+    R_ = 0.98
+    o = Cy(R_, 0.34, (0, 0, R_), (0.95, 0.2, 0.2), (R90, 0, 0), None, 64)
+    for p_ in o.data.polygons:
+        if len(p_.vertices) > 4: p_.use_smooth = False
+    face(R_ + 0.18, -0.19, 0.3, 0.16, mouth_dz=0.42, mr=0.16)
+    return finish(2.0, maxw=2.6, turn=-40)
 BUILD = {k[2:]: v for k, v in dict(globals()).items() if k.startswith("b_")}

@@ -138,21 +138,32 @@ def b_room():         # teddy bear
     for sx in (-1, 1): feye(sx * 0.2, -0.52, 1.92, 0.105, body)
     fmouth(0, -0.67, 1.5, 0.085, body)
     return dict(body=body, arms=arms, head=Vector((0, 0, 2.5)), brow=Vector((0, -0.55, 2.15)), back=0.72)
-def b_night():        # owl professor
-    BR = PAL["brown"]; TAN = PAL["tan"]; GD = PAL["gold"]; body = E((0, 0, 0), name="Body")
-    flat(S(0.72, (0, 0, 1.22), (0.95, 0.88, 1.4), BR, body, seg=12, ring=8)); flat(S(0.5, (0, -0.3, 0.85), (0.85, 0.6, 1.05), TAN, body, seg=10, ring=7))
+def b_night():        # owl professor (v2: reads as an owl - round head, pale face discs, V brow, hooked beak, folded wings, feather scallops, talons)
+    BR = PAL["brown"]; DB = (0.36, 0.2, 0.09); TAN = PAL["tan"]; CR = (0.97, 0.9, 0.74); GD = PAL["gold"]; OR = PAL["orange"]; body = E((0, 0, 0), name="Body")
+    S(0.7, (0, 0.02, 0.95), (0.95, 0.88, 1.2), BR, body); S(0.52, (0, -0.28, 0.85), (0.85, 0.6, 1.05), TAN, body)
+    S(0.72, (0, 0, 1.85), (1.08, 0.95, 0.88), BR, body)
+    for row, (z, n, w) in enumerate([(1.08, 3, 0.2), (0.86, 4, 0.19), (0.64, 3, 0.2)]):                       # chest feathers
+        for k in range(n): S(0.085, ((k - (n - 1) / 2) * w, -0.6 + 0.03 * abs(k - (n - 1) / 2) + (0.02 if row == 1 else 0.05), z), (1.1, 0.3, 0.75), BR, body)
     for sx in (-1, 1):
-        flat(Co(0.17, 0.42, (sx * 0.36, 0.05, 2.22), BR, (0, rad(sx * 14), 0), body, 0.0, 6)); flat(S(0.14, (sx * 0.2, -0.1, 0.08), (1.2, 1.6, 0.5), (0.95, 0.6, 0.1), body, seg=8, ring=5))
-        S(0.25, (sx * 0.27, -0.56, 1.62), (1, 0.3, 1), (0.93, 0.9, 0.84), body); To(0.27, 0.035, (sx * 0.27, -0.66, 1.62), GD, (R90, 0, 0), body)
-    tube((-0.03, -0.66, 1.66), (0.03, -0.66, 1.66), 0.03, GD, body)
-    flat(Co(0.1, 0.2, (0, -0.72, 1.44), (0.98, 0.6, 0.1), (rad(100), 0, 0), body, 0.0, 6)); S(0.17, (0, -0.56, 1.22), (1.1, 0.6, 0.8), (0.9, 0.9, 0.92), body)
-    a0 = limb((-0.6, 0, 1.3), (-1.0, -0.15, 0.85), 0.14, BR, body, BR, 0.19); a1 = limb((0.6, 0, 1.3), (0.8, -0.05, 0.8), 0.14, BR, body, BR, 0.19)
-    hb = Vector((-1.0, -0.2, 0.85))                                                                  # the yellow wand with grey hex caps
-    flat(Cy(0.17, 0.36, tuple(hb + Vector((-0.12, -0.12, 0.0))), GD, (R90, 0, rad(40)), a0[0], 6))
-    for s in (-1, 1): flat(Cy(0.2, 0.08, tuple(hb + Vector((-0.12, -0.12, 0)) + Vector((math.sin(rad(-40)), -math.cos(rad(40)), 0)) * (0.22 * s)), (0.5, 0.5, 0.56), (R90, 0, rad(40)), a0[0], 6))
-    for sx in (-1, 1): feye(sx * 0.27, -0.62, 1.62, 0.12, body)
-    fmouth(0, -0.62, 1.3, 0.075, body)
-    return dict(body=body, arms=[a0, a1], head=Vector((0, 0, 2.45)), brow=Vector((0, -0.65, 1.95)), back=0.7, beak=True)
+        flat(Co(0.2, 0.52, (sx * 0.5, 0.02, 2.5), BR, (0, rad(sx * 24), 0), body, 0.0, 6)); S(0.09, (sx * 0.56, -0.06, 2.42), (0.7, 0.4, 1.3), DB, body, (0, rad(sx * 24), 0))   # ear tufts
+        S(0.34, (sx * 0.31, -0.5, 1.88), (1, 0.4, 1), CR, body); To(0.3, 0.035, (sx * 0.31, -0.66, 1.88), GD, (R90, 0, 0), body)                                              # face disc + glasses
+        tube((sx * 0.06, -0.66, 2.1), (sx * 0.56, -0.6, 2.3), 0.06, DB, body)                                                                                                    # V brow
+        for k in (-1, 0, 1): flat(Co(0.05, 0.2, (sx * 0.24 + k * 0.1, -0.3 - 0.06 * abs(k), 0.05), OR, (rad(96), 0, rad(-k * 22)), body, 0.0, 5))                                # talons
+        S(0.11, (sx * 0.24, -0.2, 0.1), (1.3, 1.2, 0.7), OR, body)
+    tube((-0.03, -0.66, 1.9), (0.03, -0.66, 1.9), 0.03, GD, body)
+    flat(Co(0.13, 0.26, (0, -0.72, 1.66), OR, (rad(150), 0, 0), body, 0.0, 6)); S(0.1, (0, -0.68, 1.76), (1, 0.7, 0.7), OR, body)                                                # hooked beak
+    arms = []
+    for sx in (-1, 1):                                                                                                                                                             # folded wings on shoulder pivots
+        a = Vector((sx * 0.6, 0.05, 1.35)); b = Vector((sx * 0.86, 0.0, 0.62)); p = E(tuple(a), body, "Arm"); d = (b - a)
+        S(0.3, tuple((a + b) / 2), (0.42, 0.75, 1.5), DB, p, (0, rad(sx * 19), 0))
+        for k in range(3): S(0.13, tuple(b + Vector((sx * 0.02, -0.14 + 0.14 * k, 0.05 * abs(k - 1)))), (0.45, 0.8, 1.3), BR, p, (0, rad(sx * 19), 0))
+        arms.append((p, d.normalized()))
+    hb = Vector((-0.9, -0.2, 0.62))                                                                  # the yellow wand with grey hex caps, in its left wing
+    flat(Cy(0.15, 0.34, tuple(hb + Vector((-0.1, -0.12, 0.0))), GD, (R90, 0, rad(40)), arms[0][0], 6))
+    for s in (-1, 1): flat(Cy(0.18, 0.08, tuple(hb + Vector((-0.1, -0.12, 0)) + Vector((math.sin(rad(-40)), -math.cos(rad(40)), 0)) * (0.21 * s)), (0.5, 0.5, 0.56), (R90, 0, rad(40)), arms[0][0], 6))
+    for sx in (-1, 1): feye(sx * 0.31, -0.62, 1.88, 0.15, body)
+    fmouth(0, -0.62, 1.5, 0.075, body)
+    return dict(body=body, arms=arms, head=Vector((0, 0, 2.6)), brow=Vector((0, -0.65, 2.25)), back=0.72, beak=True)
 def b_space():        # little alien in a bubble helmet
     G = PAL["green"]; G2 = (0.36, 0.72, 0.36); SH = PAL["grey"]; body = E((0, 0, 0), name="Body")
     S(0.42, (0, 0, 0.85), (1, 0.9, 1.15), G, body); S(0.62, (0, 0, 1.85), (1.05, 1, 0.95), G2, body)
