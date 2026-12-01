@@ -82,6 +82,9 @@ Ideas not built yet: spending stars in a shop to decorate the worlds, shiny (rar
 - The 🛠️ Build button on the home island opens a tray (`renderBuildTray`) with 8 items per world from `DECOR` (id, name, emoji, price). Tap = buy + place; in build mode pieces can be dragged, ✕ returns them to the bag (`store.owned`). Layout in `store.decor[setId]=[{k,x,y}]` (max 14 per world).
 - Art: `assets/decor/{setId}_{itemId}.webp` (static, transparent, convert with `python tools/convert_assets.py decor ./incoming/decor`); until a file exists the emoji from `DECOR` is shown.
 
+## Resume
+Every finished question stores `store.resume` (game, level/station/kind, next index, running total, and for spelling the exact word queue). Starting the same game again within 6 h — from its tile, the map station, or the green "Keep going!" bar on the home screen — continues at that question. Cleared when the round ends. The update bar is hidden while a round is on screen (`body.ingame`).
+
 ## Medals
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).
