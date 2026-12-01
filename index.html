@@ -234,7 +234,7 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .ahud .combo.hot{background:#ff3d6e;transform:scale(1.2)}
 .ahud .hp{display:flex;align-items:center;gap:6px;flex:1}
 .ahud .hpbar{flex:1;height:16px;border-radius:8px;background:rgba(255,255,255,.5);overflow:hidden}
-.ahud .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4f8b,#ff8a3d);border-radius:8px;transition:width .3s}
+.ahud .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#ff4f8b,#ff8a3d);border-radius:8px;transition:width .35s cubic-bezier(.3,1.5,.5,1)}
 .atime{height:12px;border-radius:6px;background:rgba(255,255,255,.55);overflow:hidden}
 .atime i{display:block;height:100%;width:100%;background:var(--sun);border-radius:6px}
 .aprompt{position:relative;flex:1;min-height:210px;max-height:340px;border-radius:26px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;gap:10px;padding:10px;overflow:hidden}
@@ -251,6 +251,31 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .aprompt.withboss .q{font-size:38px}
 .aprompt.withboss .q small{font-size:14px}
 .aprompt .boss.hit{animation:shake .4s}
+.aprompt .boss.hurt{animation:bosshurt .6s ease-out;filter:sepia(1) saturate(7) hue-rotate(-35deg) brightness(1.05)}
+@keyframes bosshurt{0%{transform:translate(0,0) rotate(0) scale(1)}15%{transform:translate(-10px,4px) rotate(-14deg) scale(.86,1.1)}35%{transform:translate(8px,-3px) rotate(10deg) scale(1.06,.9)}55%{transform:translate(-6px,2px) rotate(-7deg)}75%{transform:translate(4px,0) rotate(4deg)}100%{transform:none}}
+.aprompt .boss.laugh{animation:bosslaugh .95s ease-in-out;filter:drop-shadow(0 0 10px #38d47a)}
+@keyframes bosslaugh{0%,100%{transform:scale(1)}20%{transform:scale(1.16) translateY(-8px) rotate(-5deg)}40%{transform:scale(1.1) translateY(0) rotate(5deg)}60%{transform:scale(1.16) translateY(-8px) rotate(-5deg)}80%{transform:scale(1.08) rotate(4deg)}}
+.aprompt .boss.ko{animation:bossko 1.1s ease-in forwards;filter:grayscale(.8)}
+@keyframes bossko{0%{transform:none;opacity:1}40%{transform:rotate(200deg) scale(.9)}100%{transform:rotate(540deg) scale(.25) translateY(60px);opacity:0}}
+.aprompt .bosscol.struck{animation:struck .35s ease-out}
+@keyframes struck{0%{box-shadow:inset 0 0 0 200px rgba(255,60,90,.55)}100%{box-shadow:inset 0 0 0 200px rgba(255,60,90,0)}}
+.aprompt .bosscol.healing{animation:healing .9s ease-out}
+@keyframes healing{0%{box-shadow:inset 0 0 0 200px rgba(56,212,122,.5)}100%{box-shadow:inset 0 0 0 200px rgba(56,212,122,0)}}
+.aprompt .bosscol.weak::after{content:"🩹 💦";position:absolute;right:4px;top:6px;font-size:22px;animation:bob 1s ease-in-out infinite;z-index:2}
+.aprompt .bosscol.weak .boss:not(.hurt):not(.laugh):not(.ko){animation:tremble .25s linear infinite;filter:saturate(.7)}
+@keyframes tremble{0%,100%{transform:translateX(-1.5px)}50%{transform:translateX(1.5px)}}
+.bossfx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.bfx{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-weight:700;white-space:nowrap}
+.bfx.hit{font-size:64px;animation:bfxpop .5s ease-out forwards}
+.bfx.dmg{font-size:34px;color:#ff2d55;-webkit-text-stroke:1.5px #fff;top:20%;animation:bfxup .9s ease-out forwards}
+.bfx.heal{font-size:26px;color:#12a150;-webkit-text-stroke:1px #fff;top:22%;animation:bfxup 1s ease-out forwards}
+.bfx.say{font-size:16px;top:8%;background:#fff;color:var(--ink);border-radius:999px;padding:3px 10px;box-shadow:0 3px 0 rgba(0,0,0,.15);animation:bfxsay .9s ease-out forwards}
+.bfx.dizzy{font-size:30px;top:16%;animation:bfxspin .7s linear forwards}
+.bfx.ko{font-size:60px;animation:bfxpop 1.2s ease-out forwards}
+@keyframes bfxpop{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}60%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+@keyframes bfxup{0%{transform:translate(-50%,0) scale(.6);opacity:0}20%{opacity:1;transform:translate(-50%,-6px) scale(1.25)}100%{transform:translate(-50%,-56px) scale(1);opacity:0}}
+@keyframes bfxsay{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}20%{transform:translate(-50%,-50%) scale(1.1);opacity:1}80%{opacity:1}100%{transform:translate(-50%,-70%) scale(1);opacity:0}}
+@keyframes bfxspin{0%{transform:translate(-90%,-50%) rotate(0);opacity:1}100%{transform:translate(-10%,-50%) rotate(360deg);opacity:0}}
 .aprompt.flashok{box-shadow:0 0 0 6px var(--mint),var(--shadow)}
 .aprompt.flashno{box-shadow:0 0 0 6px var(--rose),var(--shadow);animation:shake .35s}
 .achoices{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -1316,8 +1341,19 @@ function arcadeStop(){clearInterval(AR.timer);AR.running=false;}
 function arcadeStart(mode,boss){arcadeStop();hideHand();AR={mode,boss,score:0,combo:0,best:(store.best||{}).blitz||0,right:0,wrong:0,running:true};
   $('#arcadeMenu').classList.remove('on');$('#arcadeStars').textContent=store.stars;show('arcade');$('#aPrompt').innerHTML='';$('#aChoices').innerHTML='';
   if(mode==='blitz'){AR.total=60;AR.left=60;$('#aTitle').textContent='⚡ Blitz';}
-  else{const wins=(store.bossWins||{})[boss]||0;AR.hpMax=10+wins*2;AR.hp=AR.hpMax;AR.hearts=3;AR.qTime=Math.max(4,8-wins*0.5);$('#aTitle').textContent='👾 '+BOSS_NAMES[boss];}
+  else{bossPreload(BANDS[boss][0]);const wins=(store.bossWins||{})[boss]||0;AR.hpMax=10+wins*2;AR.hp=AR.hpMax;AR.hearts=3;AR.qTime=Math.max(4,8-wins*0.5);$('#aTitle').textContent='👾 '+BOSS_NAMES[boss];}
   readyGo('#aPrompt',()=>{arcadeHud();arcadeNext();AR.last=performance.now();AR.timer=setInterval(arcadeTick,100);});}
+/* boss reactions: hurt / laugh+heal / knocked out. Uses bosses/{scene}_hurt|laugh|ko.webp when they exist, CSS effects otherwise */
+const BOSS_ART_OK={};
+function bossPreload(sc){['hurt','laugh','ko'].forEach(k=>{const key=sc+'_'+k;if(BOSS_ART_OK[key]!==undefined)return;const im=new Image();im.onload=()=>{BOSS_ART_OK[key]=true;};im.onerror=()=>{BOSS_ART_OK[key]=false;};im.src=bossArt(sc,k);});}
+function bossFx(txt,cls,ms){const fx=$('#bossFx');if(!fx)return;const e=document.createElement('span');e.className='bfx '+(cls||'');e.textContent=txt;fx.appendChild(e);setTimeout(()=>e.remove(),ms||900);}
+function bossPose(kind,ms){const bs=$('#aBoss');if(!bs)return;const sc=BANDS[AR.boss][0];clearTimeout(AR.poseT);const useArt=BOSS_ART_OK[sc+'_'+kind];
+  if(useArt)bs.src=bossArt(sc,kind);else if(kind==='laugh')bs.src=bossArt(sc,'dance');
+  bs.classList.remove('hurt','laugh','ko');void bs.offsetWidth;bs.classList.add(kind);
+  if(kind!=='ko')AR.poseT=setTimeout(()=>{if(bs.isConnected){bs.classList.remove(kind);bs.src=bossArt(sc,'idle');}},ms||650);}
+function bossHurt(){const col=$('#bossCol');bossPose('hurt',600);bossFx('💥','hit',500);bossFx('−1','dmg',900);bossFx(pick(['Ouch!','Ow!','Argh!','Oof!']),'say',800);setTimeout(()=>bossFx('💫','dizzy',700),120);
+  sfxNamed('wrong',synthWrong);vib([25,30,25]);if(col){col.classList.remove('struck');void col.offsetWidth;col.classList.add('struck');col.classList.toggle('weak',AR.hp/AR.hpMax<=.35);}}
+function bossLaugh(healed){const col=$('#bossCol');bossPose('laugh',950);bossFx(pick(['Ha ha!','Hee hee!','Nope!']),'say',900);if(healed){bossFx('+1 💚','heal',1000);if(col){col.classList.remove('healing');void col.offsetWidth;col.classList.add('healing');col.classList.toggle('weak',AR.hp/AR.hpMax<=.35);}}}
 function arcadeHud(){const h=$('#aHud');
   if(AR.mode==='blitz')h.innerHTML='<span>Score <b>'+AR.score+'</b></span><span class="combo'+(AR.combo>=3?' hot':'')+'">×'+Math.min(5,1+Math.floor(AR.combo/2))+(AR.combo>=3?' 🔥':'')+'</span><span>Best '+Math.max(AR.best,AR.score)+'</span>';
   else h.innerHTML='<span>'+'❤️'.repeat(AR.hearts)+'🤍'.repeat(3-AR.hearts)+'</span><div class="hp"><span>👾</span><div class="hpbar"><i style="width:'+(AR.hp/AR.hpMax*100)+'%"></i></div></div>';}
@@ -1325,21 +1361,25 @@ function arcadeTick(){if(!AR.running)return;const now=performance.now();const dt
   if(AR.mode==='blitz'){AR.left-=dt;$('#aTime').style.width=Math.max(0,AR.left/AR.total*100)+'%';if(AR.left<=0)arcadeEnd();}
   else{AR.qLeft-=dt;$('#aTime').style.width=Math.max(0,AR.qLeft/AR.qTime*100)+'%';if(AR.qLeft<=0){arcadeWrong(null);if(AR.running)arcadeNext();}}}
 function arcadeNext(){if(!AR.running)return;const q=quickQ(AR.mode==='blitz'?'mix':pick(['m2','m3','m3','m4','word','letter']),4);AR.q=q;AR.qLeft=AR.qTime;
-  const pr=$('#aPrompt');pr.className='aprompt';pr.classList.toggle('withboss',AR.mode==='boss');pr.innerHTML=(AR.mode==='boss'?'<div class="bosscol"><img class="boss" id="aBoss" src="'+bossArt(BANDS[AR.boss][0],'idle')+'" alt=""></div>':'')+'<div class="qwrap">'+q.html+'</div>';
+  const pr=$('#aPrompt');
+  if(AR.mode==='boss'){pr.classList.remove('flashok','flashno');
+    if(!pr.querySelector('.bosscol')){pr.className='aprompt withboss';pr.innerHTML='<div class="bosscol" id="bossCol"><img class="boss" id="aBoss" src="'+bossArt(BANDS[AR.boss][0],'idle')+'" alt=""><div class="bossfx" id="bossFx"></div></div><div class="qwrap" id="aQ"></div>';}
+    $('#aQ').innerHTML=q.html;}
+  else{pr.className='aprompt';pr.innerHTML='<div class="qwrap">'+q.html+'</div>';}
   const ch=$('#aChoices');ch.innerHTML='';q.choices.forEach((c,i)=>{const b=document.createElement('button');b.style.setProperty('--c',A_COLORS[i%4]);if(q.img)b.appendChild(img(q.img(c)));else b.textContent=c;
     b.onclick=e=>{if(!AR.running||b.classList.contains('no'))return;if(c===q.ans)arcadeRight(e);else{b.classList.add('no');arcadeWrong(e);}};ch.appendChild(b);});}
 function arcadeRight(e){AR.right++;AR.combo++;const mult=Math.min(5,1+Math.floor((AR.combo-1)/2));sfxPop(Math.min(7,AR.combo));vib(12);const pr=$('#aPrompt');pr.classList.add('flashok');
   if(AR.q.fact){if(!store.mf)store.mf={};const k=factKey(AR.q.fact[0],AR.q.fact[1]);const f=store.mf[k]||{r:0,w:0};f.r++;store.mf[k]=f;}
   if(AR.mode==='blitz'){const pts=10*mult;AR.score+=pts;if(e)flyText(e.clientX-10,e.clientY-30,'+'+pts);if(AR.combo===5||AR.combo===10)sfxCombo(AR.combo);arcadeHud();setTimeout(arcadeNext,140);}
-  else{AR.hp--;const bs=$('#aBoss');if(bs){bs.classList.remove('hit');void bs.offsetWidth;bs.classList.add('hit');const r=bs.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2,['💥','⭐','✨']);}arcadeHud();if(AR.hp<=0){arcadeEnd(true);return;}setTimeout(arcadeNext,220);}}
+  else{AR.hp--;bossHurt();arcadeHud();if(AR.hp<=0){AR.running=false;clearInterval(AR.timer);bossPose('ko');bossFx('😵','ko',1200);sfxNamed('hatch',synthWin);setTimeout(()=>arcadeEnd(true),1100);return;}setTimeout(arcadeNext,520);}}
 function arcadeWrong(e){AR.wrong++;AR.combo=0;sfxWrong();const pr=$('#aPrompt');pr.classList.remove('flashno');void pr.offsetWidth;pr.classList.add('flashno');
   if(AR.q&&AR.q.fact){if(!store.mf)store.mf={};const k=factKey(AR.q.fact[0],AR.q.fact[1]);const f=store.mf[k]||{r:0,w:0};f.w++;store.mf[k]=f;}
   if(AR.mode==='blitz'){AR.left-=2;if(e)flyText(e.clientX-10,e.clientY-30,'−2s');arcadeHud();}
-  else{AR.hearts--;arcadeHud();if(AR.hearts<=0)arcadeEnd(false);}}
-function arcadeEnd(won){arcadeStop();let stars=0,title,text,imgSrc;
+  else{AR.hearts--;const healed=AR.hp<AR.hpMax;if(healed)AR.hp++;bossLaugh(healed);const hh=$('#aHud');if(hh){const r=hh.getBoundingClientRect();flyText(r.left+20,r.top+10,'💔');}arcadeHud();if(AR.hearts<=0){AR.running=false;clearInterval(AR.timer);setTimeout(()=>arcadeEnd(false),900);}}}
+function arcadeEnd(won){arcadeStop();clearTimeout(AR.poseT);let stars=0,title,text,imgSrc;
   if(AR.mode==='blitz'){if(!store.best)store.best={};const rec=AR.score>(store.best.blitz||0);if(rec)store.best.blitz=AR.score;stars=Math.min(15,Math.floor(AR.score/40));title=rec?'New record! 🏆':'Time’s up!';text='Score '+AR.score+' · '+AR.right+' right'+(rec?'':' · best '+store.best.blitz)+' · +'+stars+' ⭐';imgSrc=A+'mascot/mascot_'+(rec?'happy':'wave')+'.webp';if(rec){celebrate(3);sfxCombo(8);}else{celebrate(1);sfxWin();}}
-  else{const sc=BANDS[AR.boss][0];if(won){if(!store.bossWins)store.bossWins={};store.bossWins[AR.boss]=(store.bossWins[AR.boss]||0)+1;stars=10;title='You beat '+BOSS_NAMES[AR.boss]+'!';text='+10 ⭐ · next time it will be stronger!';imgSrc=bossArt(sc,'dance');celebrate(3);sfxCombo(8);say(['p_amazing'],'Amazing!');}
-    else{stars=Math.min(3,Math.floor(AR.right/3));title='So close!';text=BOSS_NAMES[AR.boss]+' still has '+AR.hp+' HP. Try again!'+(stars?' +'+stars+' ⭐':'');imgSrc=bossArt(sc,'idle');sfxWrong();}}
+  else{const sc=BANDS[AR.boss][0];if(won){if(!store.bossWins)store.bossWins={};store.bossWins[AR.boss]=(store.bossWins[AR.boss]||0)+1;stars=10;title='You beat '+BOSS_NAMES[AR.boss]+'!';text='+10 ⭐ · next time it will be stronger!';imgSrc=BOSS_ART_OK[sc+'_ko']?bossArt(sc,'ko'):bossArt(sc,'sleep');celebrate(3);sfxCombo(8);say(['p_amazing'],'Amazing!');}
+    else{stars=Math.min(3,Math.floor(AR.right/3));title='So close!';text=BOSS_NAMES[AR.boss]+' still has '+AR.hp+' HP. Try again!'+(stars?' +'+stars+' ⭐':'');imgSrc=BOSS_ART_OK[sc+'_laugh']?bossArt(sc,'laugh'):bossArt(sc,'dance');sfxWrong();}}
   if(stars)addStars(stars);save();$('#aeImg').src=imgSrc;$('#aeTitle').textContent=title;$('#aeText').textContent=text;$('#arcadeEnd').classList.add('on');}
 function openArcade(){sfxPop(3);$('#amBlitzBest').textContent=(store.best&&store.best.blitz)?'Best: '+store.best.blitz:'60 seconds!';$('#bossGrid').style.display='none';$('.amenu').style.display='';$('#arcadeMenu').classList.add('on');}
 function showBossGrid(){const g=$('#bossGrid');g.innerHTML='';BANDS.forEach((b,i)=>{const open=bandDone(i)||i===0;const wins=(store.bossWins||{})[i]||0;const bt=document.createElement('button');bt.className=open?'':'locked';bt.innerHTML='<img src="'+bossArt(b[0],open?'idle':'sleep')+'" alt="">'+BOSS_NAMES[i]+(wins?'<br>🏆×'+wins:open?'':'<br>🔒');bt.onclick=()=>{if(!open){sfxWrong();return;}arcadeStart('boss',i);};g.appendChild(bt);});$('.amenu').style.display='none';g.style.display='';}
