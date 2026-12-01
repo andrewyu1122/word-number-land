@@ -92,6 +92,11 @@ In Dec 2026 a blind test (unlabelled, shuffled sheets) named only 73% of 349 pic
 - Spelling uses every word, so there the word must be *heard*: it is spoken at the start, again whenever the picture or the 🔊 "What is it?" chip is tapped, and automatically every ~6.5 s while the child is idle. Hunt cards have a small 🔊 to hear a picture's name without choosing it.
 - Before pushing new word art run the skill in `.claude/skills/blind-naming-test/` (`python tools/blind_sheets.py`).
 
+## Art quality skills (`.claude/skills/`)
+- `toy-lookdev` — the one lighting / material / edge / colour recipe every render must use (implementation belongs in `tools/blender/lookdev.py`).
+- `reference-and-critique` — feature card from real references before modelling, 12-point rubric after the first render.
+- `blind-naming-test` — unlabelled naming test; decides between "remake" and `AMBIG`.
+
 ## Medals
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).
