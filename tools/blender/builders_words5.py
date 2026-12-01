@@ -329,4 +329,24 @@ def b_triangle():
     o = Fp([(-1.1, 0), (1.1, 0), (0, 1.9)], (0, 0, 0.0), 0.34, (1.0, 0.72, 0.08)); bm = o.modifiers.new("Bevel", 'BEVEL'); bm.width = 0.03; bm.segments = 2
     face(0.72, -0.19, 0.26, 0.14, mouth_dz=0.36, mr=0.14)
     return finish(2.0, maxw=2.6, turn=-40)
+def b_owl():
+    """round brown owl: big head with ear tufts, huge eyes in pale face discs, small hooked beak, wings at its sides, feathered chest, orange talons
+    (replaces the textured Sketchfab owl so it matches the other characters)"""
+    BR = (0.55, 0.33, 0.15); DB = (0.36, 0.2, 0.09); TAN = (0.85, 0.65, 0.4); CR = (0.98, 0.92, 0.76); OR = (1.0, 0.55, 0.08)
+    S(0.68, (0, 0.02, 0.9), (0.95, 0.88, 1.15), BR); S(0.5, (0, -0.28, 0.82), (0.85, 0.6, 1.02), TAN)
+    S(0.72, (0, 0, 1.78), (1.1, 0.95, 0.9), BR)
+    for row, (z, n, w) in enumerate([(1.05, 3, 0.2), (0.83, 4, 0.19), (0.61, 3, 0.2)]):
+        for k in range(n): S(0.085, ((k - (n - 1) / 2) * w, -0.58 + 0.03 * abs(k - (n - 1) / 2) + (0.02 if row == 1 else 0.05), z), (1.1, 0.3, 0.75), BR)
+    wings = []
+    for sx in (-1, 1):
+        Co(0.2, 0.5, (sx * 0.52, 0.02, 2.42), BR, (0, rad(sx * 24), 0), None, 0.0, 10); S(0.09, (sx * 0.58, -0.06, 2.34), (0.7, 0.4, 1.3), DB, rot=(0, rad(sx * 24), 0))
+        S(0.36, (sx * 0.33, -0.48, 1.8), (1, 0.4, 1), CR); To(0.36, 0.03, (sx * 0.33, -0.6, 1.8), TAN, (R90, 0, 0))
+        for k in (-1, 0, 1): Co(0.05, 0.2, (sx * 0.24 + k * 0.1, -0.3 - 0.06 * abs(k), 0.05), OR, (rad(96), 0, rad(-k * 22)), None, 0.0, 6)
+        S(0.11, (sx * 0.24, -0.2, 0.1), (1.3, 1.2, 0.7), OR)
+        p = E((sx * 0.6, 0.05, 1.3)); S(0.3, (sx * 0.74, 0.03, 0.95), (0.42, 0.75, 1.5), DB, p, (0, rad(sx * 19), 0))
+        for k in range(3): S(0.13, (sx * 0.88, -0.14 + 0.14 * k, 0.6 + 0.05 * abs(k - 1)), (0.45, 0.8, 1.3), BR, p, (0, rad(sx * 19), 0))
+        wings.append(p)
+    Co(0.13, 0.26, (0, -0.72, 1.6), OR, (rad(150), 0, 0), None, 0.0, 8); S(0.1, (0, -0.68, 1.7), (1, 0.7, 0.7), OR)
+    eyes(1.8, -0.62, 0.33, 0.17)
+    return finish(2.35, maxw=2.9, turn=-28, H={"wings": wings, "flap": 38})
 BUILD = {k[2:]: v for k, v in dict(globals()).items() if k.startswith("b_")}
