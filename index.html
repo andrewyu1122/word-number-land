@@ -402,6 +402,11 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .actor .em{height:170px;max-width:360px;object-fit:contain;filter:grayscale(.3) brightness(.9) saturate(.85) drop-shadow(0 6px 0 rgba(0,0,0,.18));transition:filter .4s;display:block}
 .actor .emoji{font-size:118px;line-height:1;filter:grayscale(.3);transition:filter .4s}
 .actor .shadow{width:120px;height:22px;border-radius:50%;background:rgba(0,0,0,.2);filter:blur(3px);margin-top:-8px}
+.wordchip{position:absolute;left:10px;top:10px;z-index:4;background:rgba(255,255,255,.95);color:var(--ink);font-weight:700;font-size:15px;padding:7px 12px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.14);display:flex;align-items:center;gap:6px}
+.wordchip.ping{animation:popin .4s cubic-bezier(.3,1.7,.5,1);background:var(--sun)}
+.stage.alive .wordchip{display:none}
+.actor{cursor:pointer}
+@media (min-width:760px){.wordchip{font-size:20px;padding:10px 16px}}
 .sightTip{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.95);color:var(--ink);font-weight:700;font-size:16px;padding:8px 14px;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.14);white-space:nowrap}
 .stage.alive .sightTip{display:none}
 .actor .zz{position:absolute;top:-10px;right:-20px;font-size:30px;animation:zz 2.2s ease-in-out infinite}
@@ -532,6 +537,9 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .hcard::before{content:"";position:absolute;left:18%;right:18%;top:80%;height:7%;border-radius:50%;background:rgba(0,0,0,.12);filter:blur(2px)}
 .hcard img,.hcard .emoji{position:absolute;left:12%;width:76%;top:10%;height:72%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 4px 0 rgba(0,0,0,.15));transition:filter .3s}
 .hcard .emoji{display:flex;align-items:flex-end;justify-content:center;font-size:min(56px,20vw);line-height:1}
+.hcard .hsay{position:absolute;left:6px;top:6px;width:30px;height:30px;border-radius:50%;background:rgba(58,166,255,.16);display:grid;place-items:center;font-size:15px;z-index:2}
+.hcard .hsay.ping{animation:popin .35s cubic-bezier(.3,1.7,.5,1);background:var(--sun)}
+@media (min-width:760px){.hcard .hsay{width:42px;height:42px;font-size:21px}}
 .hcard.ok{background:#e8ffee;box-shadow:0 7px 0 #22a85a}
 .hcard.ok img,.hcard.ok .emoji{filter:none}
 .hcard.ok::after{content:"✓";position:absolute;right:8px;top:6px;width:30px;height:30px;border-radius:50%;background:var(--mint);color:#fff;font-weight:700;display:grid;place-items:center;font-size:18px;animation:popin .3s cubic-bezier(.3,1.7,.5,1)}
@@ -1035,6 +1043,10 @@ const WORDS={
 const EXTRA_WORDS={1:[['dad','❔','hop'],['gym','❔','wiggle'],['mat','❔','wiggle'],['mom','❔','hop'],['ox','❔','hop'],['sky','❔','float'],['toe','❔','wiggle']],2:[['band','❔','wiggle'],['bank','❔','grow'],['bean','❔','wiggle'],['bush','❔','grow'],['chef','❔','hop'],['clam','❔','swim'],['dime','❔','spin'],['dirt','❔','wiggle'],['dish','❔','spin'],['doll','❔','wiggle'],['gate','❔','wiggle'],['horn','❔','wiggle'],['lake','❔','swim'],['mall','❔','grow'],['newt','❔','hop'],['park','❔','grow'],['pool','❔','swim'],['ramp','❔','wiggle'],['room','❔','wiggle'],['rope','❔','wiggle'],['sail','❔','float'],['sand','❔','wiggle'],['tire','❔','spin'],['town','❔','grow'],['vest','❔','wiggle'],['wind','❔','float']],3:[['beach','❔','wiggle'],['beetle','❔','hop'],['berry','❔','wiggle'],['bunny','❔','hop'],['camera','❔','flash'],['canoe','❔','swim'],['celery','❔','wiggle'],['chair','❔','wiggle'],['cheese','❔','wiggle'],['chick','❔','hop'],['circle','❔','spin'],['coach','❔','hop'],['crayon','❔','wiggle'],['desert','❔','wiggle'],['doctor','❔','hop'],['dollar','❔','float'],['eraser','❔','wiggle'],['family','❔','hop'],['farmer','❔','hop'],['field','❔','grow'],['finger','❔','wiggle'],['forest','❔','grow'],['fruit','❔','wiggle'],['glove','❔','wiggle'],['goose','❔','hop'],['heron','❔','fly'],['hotdog','❔','wiggle'],['igloo','❔','wiggle'],['iguana','❔','hop'],['insect','❔','fly'],['jaguar','❔','hop'],['juice','❔','wiggle'],['kitten','❔','hop'],['marker','❔','wiggle'],['museum','❔','grow'],['nickel','❔','spin'],['nurse','❔','hop'],['olive','❔','spin'],['otter','❔','swim'],['penny','❔','spin'],['pepper','❔','wiggle'],['pilot','❔','hop'],['puppy','❔','hop'],['quail','❔','hop'],['queen','❔','wiggle'],['quilt','❔','float'],['raisin','❔','wiggle'],['river','❔','swim'],['sandal','❔','hop'],['school','❔','grow'],['shell','❔','spin'],['shirt','❔','wiggle'],['slide','❔','wiggle'],['soccer','❔','spin'],['square','❔','spin'],['steps','❔','wiggle'],['street','❔','drive'],['stripe','❔','wiggle'],['tennis','❔','spin'],['violet','❔','grow'],['wagon','❔','drive'],['walrus','❔','hop'],['zipper','❔','wiggle']],4:[['alligator','❔','swim'],['apartment','❔','grow'],['aquarium','❔','wiggle'],['baseball','❔','spin'],['brother','❔','hop'],['caterpillar','❔','wiggle'],['classroom','❔','wiggle'],['cracker','❔','wiggle'],['cucumber','❔','wiggle'],['diamond','❔','spin'],['eggplant','❔','wiggle'],['envelope','❔','float'],['feather','❔','float'],['firefighter','❔','hop'],['fountain','❔','flash'],['grasshopper','❔','hop'],['houseboat','❔','swim'],['invitation','❔','float'],['janitor','❔','hop'],['library','❔','grow'],['lightning','❔','flash'],['nectarine','❔','wiggle'],['pelican','❔','fly'],['playground','❔','wiggle'],['pretzel','❔','spin'],['quarter','❔','spin'],['raccoon','❔','hop'],['racecar','❔','drive'],['rectangle','❔','spin'],['restaurant','❔','grow'],['sailboat','❔','swim'],['salamander','❔','hop'],['starfish','❔','spin'],['sunglasses','❔','wiggle'],['sweater','❔','wiggle'],['teacher','❔','hop'],['television','❔','flash'],['triangle','❔','spin'],['underwear','❔','wiggle'],['vegetable','❔','wiggle'],['vulture','❔','fly'],['waterfall','❔','flash'],['watermelon','❔','wiggle']]};
 /* words from the kids' readers: they join the game automatically once their art is in ART */
 for(const l in EXTRA_WORDS)EXTRA_WORDS[l].forEach(w=>{if(ART[w[0]])WORDS[l].push(w);});
+/* Blind naming test (Dec 2026): for these words the picture alone does not tell a child WHICH word is meant
+   (bird vs hawk, coin vs dime, boy vs coach, boat vs canoe…). They are only used where the word is spoken (spelling). */
+const AMBIG=new Set(["alligator", "apartment", "ape", "aquarium", "athlete", "band", "bank", "baseball", "basketball", "beetle", "brother", "bug", "bunny", "camel", "canoe", "cap", "clam", "classroom", "coach", "compete", "crow", "dime", "dirt", "dish", "doll", "dollar", "dove", "emu", "finger", "forest", "gate", "gem", "goose", "gym", "hawk", "hen", "heron", "horn", "iguana", "insect", "invitation", "jaguar", "janitor", "jet", "kitten", "lake", "lamb", "mall", "marker", "mat", "mom", "monkey", "moth", "mug", "museum", "nectarine", "newt", "nickel", "nut", "ox", "pelican", "penny", "pepper", "pilot", "pony", "puppy", "quail", "quarter", "quilt", "ramp", "rat", "restaurant", "room", "rose", "sail", "sailboat", "salamander", "sand", "sandwich", "soccer", "street", "stripe", "tennis", "tire", "toad", "toe", "town", "toy", "tub", "van", "violet", "vulture", "web", "yak"]);
+const CLEAR=w=>ART[w]&&!AMBIG.has(w);
 const EMOJI_BY_WORD={};Object.values(WORDS).flat().forEach(([w,e,a])=>EMOJI_BY_WORD[w]={e,a});
 const SCENE_OVERRIDE={sun:'sky',star:'space',moon:'space',planet:'space',rocket:'space',fire:'night',volcano:'night',ghost:'night',bat:'night',owl:'night',tornado:'sky',rainbow:'sky',cloud:'sky',rain:'sky',snow:'sky',snowman:'sky',kite:'sky',balloon:'sky',umbrella:'sky',pirate:'sea',bed:'room',box:'room',hat:'room',pen:'room',key:'room',bag:'room',cap:'room',map:'room',book:'room',gift:'room',robot:'room',clock:'room',piano:'room',pencil:'room',guitar:'room',computer:'room',telephone:'room',scissors:'room',backpack:'room',calendar:'room',drum:'room',toy:'room',fan:'room',trumpet:'room',crown:'room',ring:'room',coin:'room',web:'night',spider:'night',ice:'sky',castle:'meadow',house:'meadow',tent:'meadow',mountain:'meadow',compete:'meadow',athlete:'road',football:'meadow',basketball:'road'};
 const FOOD=['egg','pie','nut','cup','milk','cake','corn','apple','pizza','bread','grape','lemon','peach','candy','carrot','banana','cherry','tomato','donut','cookie','sandwich','popcorn','pumpkin','strawberry','pineapple','broccoli','lollipop'];
@@ -1329,7 +1341,7 @@ function quickQ(kind,n){ n=n||4;
   if(kind==='mix')kind=pick(['m2','m3','m3','m4','word','letter','m1']);
   if(/^m\d$/.test(kind)){let p;do{p=genProblem(+kind[1],0);}while(p.chain&&p.terms.length>3);const t=p.terms||[p.a,p.b],o=p.ops||[p.op];let txt=String(t[0]);for(let i=1;i<t.length;i++)txt+=' '+(o[i-1]==='-'?'−':o[i-1])+' '+t[i];
     return{html:'<div class="q">'+txt+' = ?</div>',ans:String(p.ans),choices:numChoices(p.ans,n,p.times,p.a,p.b).map(String),fact:p.times?[p.a,p.b]:null};}
-  const pool=WORDS[1].concat(WORDS[2],kind==='word'?WORDS[3]:[]).map(w=>w[0]).filter(w=>ART[w]);const w=pick(pool);
+  const pool=WORDS[1].concat(WORDS[2],kind==='word'?WORDS[3]:[]).map(w=>w[0]).filter(CLEAR);const w=pick(pool);
   if(kind==='word'){const others=shuffle(pool.filter(x=>x!==w&&Math.abs(x.length-w.length)<=1)).slice(0,n-1);return{html:'<img class="pic" src="'+wordArt(w,'idle')+'" alt="">',ans:w,choices:shuffle([w].concat(others)),sayKey:'w_'+w};}
   if(kind==='letter'){const L=w[0];const others=shuffle('abcdefghijklmnopqrstuvwxyz'.split('').filter(x=>x!==L)).slice(0,n-1);return{html:'<img class="pic" src="'+wordArt(w,'idle')+'" alt=""><div class="q"><small>starts with…</small>?</div>',ans:L,choices:shuffle([L].concat(others)),img:x=>letterArt(x,'idle'),sayKey:'w_'+w};}
   /* abc (toddler): match the letter you see */
@@ -1643,6 +1655,8 @@ function renderWord(){
   const tiles=$('#tiles');tiles.innerHTML='';document.querySelector('#spell').classList.toggle('longword',w.word.length>=6);
   all.forEach((ch,i)=>{const b=document.createElement('button');b.className='tile';b.dataset.ch=ch;b.setAttribute('aria-label',ch);b.style.setProperty('--i',i);b.appendChild(img(letterArt(ch,'idle')));b.onclick=()=>{if(b.dataset.dragged)return;tapTile(b);};enableDrag(b);tiles.appendChild(b);});
   say(['w_'+w.word],w.word);
+  clearInterval(S.repeatT);const wordNow=w.word;S.repeatT=setInterval(()=>{if(!$('#spell').classList.contains('on')||S.done||S.word.word!==wordNow){clearInterval(S.repeatT);return;}if(Date.now()-(S.lastTap||0)>6500&&!document.querySelector('.overlay.on')){say(['w_'+wordNow],wordNow);S.lastTap=Date.now();const ch=$('#wordChip');if(ch){ch.classList.remove('ping');void ch.offsetWidth;ch.classList.add('ping');}}},1000);S.lastTap=Date.now();
+  {const chip=document.createElement('button');chip.className='wordchip';chip.id='wordChip';chip.innerHTML='🔊 <span>What is it?</span>';chip.onclick=e=>{e.stopPropagation();S.lastTap=Date.now();chip.classList.remove('ping');void chip.offsetWidth;chip.classList.add('ping');say(['w_'+wordNow],wordNow);};if(!w.sight)stage.appendChild(chip);const ac=$('#actor');if(ac)ac.onclick=()=>chip.onclick({stopPropagation(){}});}
   if(tutNeeded('spell'))setTimeout(()=>{if(!S.done)pointAt([...document.querySelectorAll('.tile:not(.used)')].find(x=>x.dataset.ch===S.word.word[S.pos]));},900);
 }
 function flyTile(tile,slot,cb){
@@ -1661,7 +1675,7 @@ function enableDrag(tile){
   tile.addEventListener('pointerup',end);tile.addEventListener('pointercancel',end);
 }
 function tapTile(b){
-  if(S.done)return;
+  if(S.done)return;S.lastTap=Date.now();
   const ch=b.dataset.ch,need=S.word.word[S.pos];
   document.querySelectorAll('.tile.glow').forEach(t=>t.classList.remove('glow'));
   if(ch===need){
@@ -1713,7 +1727,7 @@ const ACT_EASY=[['I','can','{v}'],['We','can','{v}'],['I','like','to','{v}'],['H
 const ACT_HARD=[['I','can','{v}','with','you'],['We','all','like','to','{v}'],['Mom','and','dad','can','{v}'],['Do','you','like','to','{v}'],['I','will','go','and','{v}'],['Here','we','go','to','{v}']];
 const READ_LEVEL_NAMES=['Find the word','Spell it','Build a sentence','Long sentences'];
 let R={};
-const readNouns=()=>WORDS[1].concat(WORDS[2]).map(w=>w[0]).filter(w=>ART[w]);
+const readNouns=()=>WORDS[1].concat(WORDS[2]).map(w=>w[0]).filter(CLEAR);
 const wkey=w=>'w_'+w.toLowerCase();
 function sightPool(level){const seen=store.sw||{};return shuffle(SIGHT.slice()).sort((a,b)=>(seen[a]||0)-(seen[b]||0));}
 function startRead(level){
@@ -1810,7 +1824,7 @@ function renderLittle(){
       lbar(A+'mascot/mascot_wave.webp','<h2>Pop the letters!</h2><p id="lpop">Tap a bubble</p>');g.className='bubbles';
       const used=L.usedLetters||[];let pool=AL.filter(l=>!used.includes(l));if(pool.length<5){L.usedLetters=[];pool=AL.slice();}
       const five=shuffle(pool).slice(0,5);L.usedLetters=(L.usedLetters||[]).concat(five);let left=five.length;
-      const byLetter={};Object.values(WORDS).flat().forEach(w=>{if(ART[w[0]]&&w[0].length<=6)(byLetter[w[0][0]]=byLetter[w[0][0]]||[]).push(w[0]);});
+      const byLetter={};Object.values(WORDS).flat().forEach(w=>{if(CLEAR(w[0])&&w[0].length<=6)(byLetter[w[0][0]]=byLetter[w[0][0]]||[]).push(w[0]);});
       five.forEach((l,i)=>{const b=document.createElement('button');b.className='bubble';b.style.left=(6+i*18.5+Math.random()*4)+'%';b.style.top=(8+((i*37)%50)+Math.random()*8)+'%';b.style.animationDelay=(-i*0.7)+'s';b.style.animationDuration=(3.2+Math.random()*1.6)+'s';b.appendChild(img(letterArt(l,'idle')));
         b.onclick=()=>{if(b.classList.contains('popped'))return;b.classList.add('popped');sfxPop(8-left);vib(15);const r=b.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/2,['🫧','✨','⭐']);
           const w=byLetter[l]?pick(byLetter[l]):null;const im=b.querySelector('img');im.src=letterArt(l,'jump');
@@ -1823,12 +1837,12 @@ function renderLittle(){
       pickOne(g,opts.map(o=>({key:o,el:lcard(letterArt(o,'idle'),o)})),t,(ok,o,c)=>{if(ok){c.firstChild.src=letterArt(o.key,'jump');say(['l_'+o.key,'f_'+o.key,'p_welldone'],o.key.toUpperCase()+'! Well done!');}else say(['l_'+o.key],o.key.toUpperCase());},n<=3?3:n<=5?3:4);
       L.say=()=>bySound?say(['f_'+t,'f_'+t],t):say(['p_findletter','l_'+t],'Find the letter '+t.toUpperCase()+'!');}
   }else if(k==='words'){
-    const pool=(lv<=3?WORDS[1]:lv===4?WORDS[1].concat(WORDS[2]):WORDS[1].concat(WORDS[2],WORDS[3])).map(w=>w[0]).filter(w=>ART[w]&&!(L.seenWords||[]).includes(w));const n=[2,3,4,6,6][lv-1];const opts=shuffle(pool.slice()).slice(0,n);const t=pick(opts);L.seenWords=(L.seenWords||[]).concat([t]);
+    const pool=(lv<=3?WORDS[1]:lv===4?WORDS[1].concat(WORDS[2]):WORDS[1].concat(WORDS[2],WORDS[3])).map(w=>w[0]).filter(w=>CLEAR(w)&&!(L.seenWords||[]).includes(w));const n=[2,3,4,6,6][lv-1];const opts=shuffle(pool.slice()).slice(0,n);const t=pick(opts);L.seenWords=(L.seenWords||[]).concat([t]);
     lbar(A+'mascot/mascot_think.webp','<h2>Where is the <b>'+t+'</b>?</h2>');
     pickOne(g,opts.map(w=>({key:w,el:lcard(wordArt(w,'idle'),w)})),t,(ok,o,c)=>{if(ok){store.album[o.key]=true;c.firstChild.src=wordArt(o.key,'anim');say(['w_'+o.key,'p_welldone'],o.key+'! Well done!');}else say(['w_'+o.key],o.key);});
     L.say=()=>say(['p_whereis','w_'+t],'Where is the '+t+'?');
   }else{ // match
-    const pool=WORDS[1].concat(WORDS[2]).map(w=>w[0]).filter(w=>ART[w]);
+    const pool=WORDS[1].concat(WORDS[2]).map(w=>w[0]).filter(CLEAR);
     if(lv<=3){const n=[2,3,4][lv-1];const opts=shuffle(pool.slice()).slice(0,n);const t=pick(opts);lbar(wordArt(t,'idle'),'<h2>Find my <b>shadow</b>!</h2>');
       pickOne(g,opts.map(w=>{const c=lcard(wordArt(w,'idle'),w);c.firstChild.style.filter='brightness(0) opacity(.55)';return {key:w,el:c};}),t,(ok,o,c)=>{if(ok){store.album[o.key]=true;c.firstChild.style.filter='';c.firstChild.src=wordArt(o.key,'anim');say(['w_'+o.key,'p_welldone'],o.key+'! Well done!');}else say(['p_tryagain'],'Try again!');});
       L.say=()=>say(['p_shadow'],'Find my shadow!');}
@@ -1850,7 +1864,7 @@ function nextLittle(){L.idx++;if(L.idx<LROUND){renderLittle();return;}
 let H={};
 const HUNT_CFG={1:{n:3,k:[1,1]},2:{n:4,k:[1,2]},3:{n:6,k:[2,3]},4:{n:8,k:[2,4]}};
 const ALL_WORDS=Object.values(WORDS).flat().map(w=>w[0]);
-function huntLevelWords(level){const lv=level<=2?[1,2]:level===3?[1,2,3]:[1,2,3,4];return lv.flatMap(l=>WORDS[l].map(w=>w[0]));}
+function huntLevelWords(level){const lv=level<=2?[1,2]:level===3?[1,2,3]:[1,2,3,4];return lv.flatMap(l=>WORDS[l].map(w=>w[0])).filter(w=>!AMBIG.has(w));}
 function genHunt(level,tier){
   const cfg=HUNT_CFG[level];const n=cfg.n+(tier?tier:0);const pool=huntLevelWords(level);
   const byLetter={};pool.forEach(w=>{(byLetter[w[0]]=byLetter[w[0]]||[]).push(w);});
@@ -1882,6 +1896,7 @@ function renderHunt(){
   q.cards.forEach(w=>{const c=document.createElement('button');c.className='hcard';c.dataset.w=w;
     if(ART[w])c.appendChild(img(wordArt(w,'idle')));else{const e=document.createElement('span');e.className='emoji';e.textContent=EMOJI_BY_WORD[w].e;c.appendChild(e);}
     const lb=document.createElement('span');lb.className='wlabel';lb.textContent=w;c.appendChild(lb);
+    const sp=document.createElement('span');sp.className='hsay';sp.textContent='🔊';sp.onclick=e=>{e.stopPropagation();sp.classList.remove('ping');void sp.offsetWidth;sp.classList.add('ping');say(['w_'+w],w);};c.appendChild(sp);
     c.onclick=()=>tapHunt(c,w);g.appendChild(c);});
   if(q.promptWord)say(['p_whichlike','w_'+q.promptWord],'Which ones start like '+q.promptWord+'?');else say(['p_which','l_'+q.L],'Which ones start with '+q.L.toUpperCase()+'?');
   if(tutNeeded('hunt'))setTimeout(()=>{if(!H.done)pointAt([...document.querySelectorAll('.hcard:not(.ok)')].find(x=>x.dataset.w[0]===H.q.L));},1200);

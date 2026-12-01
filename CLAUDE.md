@@ -86,6 +86,12 @@ Ideas not built yet: spending stars in a shop to decorate the worlds, shiny (rar
 ## Resume
 Every finished question stores `store.resume` (game, level/station/kind, next index, running total, and for spelling the exact word queue). Starting the same game again within 6 h — from its tile, the map station, or the green "Keep going!" bar on the home screen — continues at that question. Cleared when the round ends. The update bar is hidden while a round is on screen (`body.ingame`).
 
+## Can the kid tell what the picture is? (blind naming test)
+In Dec 2026 a blind test (unlabelled, shuffled sheets) named only 73% of 349 pictures correctly. Almost every miss was not bad art but an **ambiguous word**: the picture shows "a bird", the word is hawk / crow / dove / quail / heron…
+- `AMBIG` (index.html) lists those 94 words; `CLEAR(w)` = has art and is not ambiguous. Picture-only contexts (Hunt, Arcade word/letter questions, Little mode Words/Match/ABC, Read sentence nouns) use CLEAR words only.
+- Spelling uses every word, so there the word must be *heard*: it is spoken at the start, again whenever the picture or the 🔊 "What is it?" chip is tapped, and automatically every ~6.5 s while the child is idle. Hunt cards have a small 🔊 to hear a picture's name without choosing it.
+- Before pushing new word art run the skill in `.claude/skills/blind-naming-test/` (`python tools/blind_sheets.py`).
+
 ## Medals
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).
