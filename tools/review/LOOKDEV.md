@@ -162,3 +162,65 @@ Still open:
 3. `sat_boost` 1.08 is at the edge for pure yellows and reds; 1.05 would be safer.
 
 Still not done: no blind naming test (nothing converted), idle frames only.
+
+---
+
+# Trial 3: the three open points
+
+Sheets: `lookdev_compare_t3.jpg` / `lookdev_compare_t3_80.jpg` (two rows: old / trial 3) — the six unlit imports, two textured
+models (horse, panda), the letter, the number, and bus + banana as controls. `lookdev_compare.jpg` still shows trials 1 and 2.
+
+## 1. How many models are unlit imports
+
+`blender -b --python tools/blender/lookdev_scan.py -- <list.txt> <out.json>` over the newest `.blend` of every word that has art:
+
+| Kind | Count | |
+|---|---|---|
+| flat (code-built, plain colours) | 267 | the recipe applies directly |
+| textured (Principled + image texture) | 42 | lights already work; the texture is kept and shaded |
+| emission (unlit baked texture) | 6 | book, calendar, cat, rat, shark, truck — need `convert_emission()` |
+| no `.blend` on this machine | 34 | ape axe bone bow bun crow dove foot gem hand hawk jar kiwi lamb lamp lock log moth mug nest pan pear pot road salt saw shoe sock soup taco tub van wave yak |
+
+The `.blend` files are the last saved ones; a few may be older than the picture that is in the game today.
+
+## 2. What changed
+
+- Converted imports get `import_lift` 1.3 on their texture (it already has shading painted in).
+- `exposure["letter"]` 1.3 → 1.6. `sat_boost` 1.08 → 1.05.
+
+## 3. Numbers, old → trial 3
+
+| picture | saturation | brightness | clipped % |
+|---|---|---|---|
+| cat | 0.51 → 0.47 | 0.64 → 0.64 | 0.0 → 0.0 |
+| rat | 0.14 → 0.11 | 0.84 → 0.82 | 5.2 → 15.0 |
+| shark | 0.79 → 0.69 | 0.97 → 0.94 | 90.3 → 52.8 |
+| truck | 0.22 → 0.18 | 0.85 → 0.83 | 0.0 → 24.1 |
+| book | 0.53 → 0.36 | 0.59 → 0.67 | 0.0 → 0.2 |
+| calendar | 0.35 → 0.30 | 0.96 → 0.89 | 82.8 → 21.2 |
+| horse | 0.14 → 0.17 | 0.30 → 0.37 | 0.0 → 0.1 |
+| panda | 0.03 → 0.05 | 0.37 → 0.52 | 0.0 → 17.4 |
+| a | 0.16 → 0.19 | 0.91 → 0.84 | 57.6 → 15.9 |
+| n3 | 0.64 → 0.68 | 0.94 → 0.88 | 50.2 → 16.4 |
+| bus | 0.45 → 0.47 | 0.56 → 0.80 | 0.0 → 0.2 |
+| banana | 0.48 → 0.54 | 0.74 → 0.88 | 0.0 → 18.7 |
+
+## 4. What I see
+
+- **Imports**: with the lift the cat is back at its old brightness and now has real shading. Shark, rat, truck and calendar
+  were flat cut-outs (shark 90 % of pixels at full value) and now have form and a highlight — the biggest visual gain of
+  this round. Their measured saturation drops a little because part of each surface is now in shade; they do not look paler.
+- **book** is the exception: clearly lighter and less saturated (0.53 → 0.36). The lift is too much for a dark brown
+  texture; 1.15 would suit it better than 1.3. One constant will not be perfect for all six.
+- **panda**: the white is white again (it was grey), the black stays black. **horse** is a near-black model and stays dark;
+  look-dev cannot fix a colour choice.
+- **letter a**: tile brightness 0.84 at exposure 1.6 (0.91 today). The green band and the red flag are not clipped. Going
+  higher starts to flatten the face, so I would stop here.
+- **sat_boost 1.05**: banana and bus keep their gain with fewer pixels at the limit.
+
+## 5. Settings I would roll out
+
+Trial 3 values as they are in `lookdev.P`, with `import_lift` lowered to 1.2 as a compromise between cat/shark and book.
+Before a full re-render: wire `lookdev.apply()` into `tail_word.py` / `tail2.py` (it is not called by any render script yet),
+pass `kind` per word (vehicles and plastic = gloss, metal things = metal, the rest matte), then re-render, run the blind
+naming test on everything, and only then convert.

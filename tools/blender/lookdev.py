@@ -21,9 +21,10 @@ P = dict(
     gloss=dict(rough=0.25, spec=0.5, sss=0.0, coat=0.2, metal=0.0),
     metal=dict(rough=0.30, spec=0.5, sss=0.0, coat=0.0, metal=1.0),
     grad=0.07,                    # top of a part is this much lighter than its bottom
-    sat_boost=1.08,               # flat colours get this much more saturation: the stronger fill would otherwise wash pale colours out
+    sat_boost=1.05,               # flat colours get this much more saturation: the stronger fill would otherwise wash pale colours out
+    import_lift=1.3,              # converted emission imports: their texture already has shading painted in, so lift it or they come out dark
     white_from=0.80,              # colours whose darkest channel is above this count as white: (almost) no AO / gradient, or they go grey
-    exposure=dict(word=1.0, letter=1.3, number=1.25),   # light multiplier per FAMILY (letters and numbers have always been lit harder)
+    exposure=dict(word=1.0, letter=1.6, number=1.25),   # light multiplier per FAMILY (letters and numbers have always been lit harder)
     ao_dist=0.4, ao_floor=0.78,  # contact darkening: base colour is multiplied by ao_floor .. 1
     sss_scale=0.06,
     bevel_frac=0.07, bevel_min=0.012, bevel_max=0.05, bevel_segments=3,
@@ -93,7 +94,7 @@ def setup_lights(scene, cam=None, height=2.2, family="word"):
 def _boost(rgb):
     import colorsys
     h, s_, v = colorsys.rgb_to_hsv(*rgb[:3]); return colorsys.hsv_to_rgb(h, min(1.0, s_ * P["sat_boost"]), v)
-def _soft_nodes(m, rgb, src=None):
+def _soft_nodes(m, rgb, src=None, lift=1.0):
     """base colour = (rgb, or the texture / colour node already plugged in) x (top-to-bottom gradient) x (ambient occlusion); returns the output socket"""
     nt = m.node_tree; N = nt.nodes; L = nt.links
     white = src is None and min(rgb[:3]) >= P["white_from"]; grad = P["grad"] * (0.4 if white else 1.0); floor = 0.94 if white else P["ao_floor"]
@@ -104,6 +105,8 @@ def _soft_nodes(m, rgb, src=None):
     ao = N.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = P["ao_dist"]; _try(lambda: setattr(ao, "samples", 16))
     a = N.new("ShaderNodeMapRange"); L.new(ao.outputs["AO"], a.inputs[0]); a.inputs[3].default_value = floor; a.inputs[4].default_value = 1.0
     mul = N.new("ShaderNodeMath"); mul.operation = 'MULTIPLY'; L.new(g.outputs[0], mul.inputs[0]); L.new(a.outputs[0], mul.inputs[1])
+    if lift != 1.0:
+        lf = N.new("ShaderNodeMath"); lf.operation = 'MULTIPLY'; L.new(mul.outputs[0], lf.inputs[0]); lf.inputs[1].default_value = lift; mul = lf
     mix = N.new("ShaderNodeVectorMath"); mix.operation = 'SCALE'; mix.label = "ToyMix"; L.new(src, mix.inputs[0]); L.new(mul.outputs[0], mix.inputs["Scale"])
     return mix.outputs[0]
 def _floor_dark(rgb):
@@ -117,7 +120,7 @@ def _style(m, rgb, kind, emit=0.0):
     for l in list(b.inputs["Base Color"].links):                 # a texture or colour node already drives the colour: keep it, only shade it
         if l.from_node.label not in ("ToyBase", "ToyMix"): src = l.from_socket
         nt.links.remove(l)
-    nt.links.new(_soft_nodes(m, rgb, src), b.inputs["Base Color"])
+    nt.links.new(_soft_nodes(m, rgb, src, m.get("toy_lift", 1.0)), b.inputs["Base Color"])
     _set(b, "Roughness", k["rough"]); _set(b, "Metallic", k["metal"]); _set(b, "Specular IOR Level", k["spec"])
     _set(b, "Coat Weight", k["coat"]); _set(b, "Coat Roughness", 0.08)
     _set(b, "Subsurface Weight", k["sss"]); _set(b, "Subsurface Scale", P["sss_scale"])
@@ -141,7 +144,7 @@ def convert_emission(scene):
         nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
         if any(x.bl_idname == "ShaderNodeBsdfTransparent" for x in nt.nodes): nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
         for l in list(out.inputs["Surface"].links): nt.links.remove(l)
-        nt.links.new(b.outputs["BSDF"], out.inputs["Surface"]); n += 1
+        nt.links.new(b.outputs["BSDF"], out.inputs["Surface"]); m["toy_lift"] = P["import_lift"]; n += 1
     return n
 def restyle(scene, kind="matte"):
     """convert every material already on the model (built by wb.py's mat()) to the toy look, keeping its colour"""
