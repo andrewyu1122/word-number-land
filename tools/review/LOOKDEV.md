@@ -99,3 +99,66 @@ Adjust before a full re-render:
 5. The rim is still modest on matte animals; rim ratio 0.8 is worth one more trial.
 
 Not done in this trial: no blind naming test was run (nothing was converted), and only idle frames were rendered.
+
+---
+
+# Trial 2 (same day): the adjustments from the recommendation, applied
+
+Sheets now have three rows: **old** / **trial 1** / **trial 2** (`lookdev_compare.jpg`, `lookdev_compare_80.jpg`).
+`python tools/blender/lookdev_sheet.py <dir> <names> old,v1,new`
+
+## What changed in `lookdev.py`
+
+| # | Change |
+|---|---|
+| 1 | Near-white materials (darkest channel >= 0.80) get almost no AO / gradient darkening (floor 0.94, gradient x 0.4) |
+| 2 | Clear coat on gloss 0.35 -> 0.20; flat colours get 8 % more saturation (`sat_boost`) |
+| 3 | One exposure constant per family: word 1.0, letter 1.3, number 1.25 (`P["exposure"]`, `apply(..., family=)`) |
+| 4 | `convert_emission()`: Emission-shader imports with a baked texture are rebuilt on a Principled BSDF with the same texture |
+| 5 | Key 360 -> 380 W, rim 60 % -> 80 % of the key |
+
+## Numbers, old -> trial 2
+
+| picture | saturation old -> new | value old -> new | near-black % old -> new | blown-out % old -> new |
+|---|---|---|---|---|
+| cat | 0.51 -> 0.46 | 0.64 -> 0.57 | 0.2 -> 0.0 | 0.0 -> 0.0 |
+| frog | 0.36 -> 0.42 | 0.56 -> 0.75 | 0.0 -> 0.0 | 0.0 -> 1.0 |
+| apple | 0.59 -> 0.64 | 0.44 -> 0.61 | 0.0 -> 0.0 | 0.0 -> 1.4 |
+| banana | 0.48 -> 0.58 | 0.74 -> 0.88 | 0.0 -> 0.0 | 0.0 -> 18.7 |
+| car | 0.38 -> 0.45 | 0.84 -> 0.78 | 0.0 -> 0.0 | 54.8 -> 30.3 |
+| bus | 0.45 -> 0.50 | 0.56 -> 0.80 | 0.0 -> 0.0 | 0.0 -> 0.2 |
+| cup | 0.28 -> 0.24 | 0.60 -> 0.77 | 0.0 -> 0.0 | 0.0 -> 0.6 |
+| key | 0.60 -> 0.75 | 0.65 -> 0.78 | 0.0 -> 0.0 | 0.0 -> 4.7 |
+| a | 0.16 -> 0.20 | 0.91 -> 0.81 | 0.0 -> 0.0 | 57.6 -> 5.5 |
+| n3 | 0.64 -> 0.73 | 0.94 -> 0.88 | 0.0 -> 0.0 | 50.2 -> 16.4 |
+
+## What I see
+
+- **Saturation is now up on 8 of 10** (trial 1: 5 of 10). bus 0.45 -> 0.50, car 0.38 -> 0.45, key 0.60 -> 0.75,
+  number 3 0.64 -> 0.73, banana 0.48 -> 0.58, frog 0.36 -> 0.42.
+- **cup** is still paler than the original (0.28 -> 0.24, trial 1 was 0.21). Its blue-grey is a low-saturation colour;
+  under any brighter light it drifts towards white. Fixing it means changing the cup's colour, not the look-dev.
+- **cat** now reacts to the lights (the emission shader was converted) and gets real shading on its back and tail - but
+  it is **darker and duller** than before (brightness 0.64 -> 0.57, saturation 0.51 -> 0.46), because its texture already
+  has shading painted in and the lights now shade it a second time. It matches the others better; on its own it is not
+  prettier.
+- **letter a**: the tile went from grey-cream back towards white (0.77 -> 0.81) but is still not the pure white of today
+  (0.91). The face it shows the camera points away from the key light. **number 3** is close to the original now
+  (0.94 -> 0.88) with more saturated yellow.
+- **Rim**: a little stronger on the bus, car and key; still weak on the matte animals.
+- **banana / car**: more pixels at full yellow / red than in trial 1 (19 % and 30 %) - the saturation boost pushes
+  already-bright colours to the limit. Still far below the old car (55 %).
+- **80 px**: trial 2 reads at least as well as the old row for every picture; frog, apple, bus, key are clearly stronger.
+
+## Where this leaves the decision
+
+Good enough to roll out to the code-built models (bus, car, key, banana, letters, numbers style): yes, with trial 2 settings.
+Still open:
+1. **Textured imports** (cat-type): converted, they come out darker. Either accept that, or give converted materials
+   their own brightness lift - needs a decision after looking at more than one of them. I have not counted how many
+   word pictures are of this type.
+2. **Letter tiles**: if they must be as white as today, raise `exposure["letter"]` further (about 1.6) and re-check the
+   green band for clipping.
+3. `sat_boost` 1.08 is at the edge for pure yellows and reds; 1.05 would be safer.
+
+Still not done: no blind naming test (nothing converted), idle frames only.

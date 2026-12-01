@@ -12,15 +12,18 @@ from mathutils import Vector
 
 # ------------------------------------------------------------------ parameters (tune HERE, never per picture)
 P = dict(
-    key_w=360.0, key_size=5.0, key_az=45.0, key_el=50.0, key_k=5200,      # area light, 45 deg left of the camera, 50 deg up, warm white
+    key_w=380.0, key_size=5.0, key_az=45.0, key_el=50.0, key_k=5200,      # area light, 45 deg left of the camera, 50 deg up, warm white
     fill_ratio=0.30, fill_size=6.0, fill_az=-55.0, fill_el=12.0, fill_col=(0.86, 0.92, 1.0),
-    rim_ratio=0.60, rim_size=3.0, rim_el=52.0, rim_col=(1.0, 1.0, 1.0),   # opposite the key, behind and above
+    rim_ratio=0.80, rim_size=3.0, rim_el=52.0, rim_col=(1.0, 1.0, 1.0),   # opposite the key, behind and above
     dist=9.0,
     sky_top=(0.80, 0.90, 1.0), sky_horizon=(1.0, 0.96, 0.90), sky_strength=0.6,
     matte=dict(rough=0.55, spec=0.42, sss=0.10, coat=0.0, metal=0.0),
-    gloss=dict(rough=0.25, spec=0.5, sss=0.0, coat=0.35, metal=0.0),
+    gloss=dict(rough=0.25, spec=0.5, sss=0.0, coat=0.2, metal=0.0),
     metal=dict(rough=0.30, spec=0.5, sss=0.0, coat=0.0, metal=1.0),
     grad=0.07,                    # top of a part is this much lighter than its bottom
+    sat_boost=1.08,               # flat colours get this much more saturation: the stronger fill would otherwise wash pale colours out
+    white_from=0.80,              # colours whose darkest channel is above this count as white: (almost) no AO / gradient, or they go grey
+    exposure=dict(word=1.0, letter=1.3, number=1.25),   # light multiplier per FAMILY (letters and numbers have always been lit harder)
     ao_dist=0.4, ao_floor=0.78,  # contact darkening: base colour is multiplied by ao_floor .. 1
     sss_scale=0.06,
     bevel_frac=0.07, bevel_min=0.012, bevel_max=0.05, bevel_segments=3,
@@ -67,15 +70,15 @@ def setup_world(scene):
 
 # ------------------------------------------------------------------ three-point light, placed relative to the CAMERA so "left" is left in the picture
 def _aim(o, t): o.rotation_euler = (Vector(t) - o.location).to_track_quat('-Z', 'Y').to_euler()
-def setup_lights(scene, cam=None, height=2.2):
-    cam = cam or scene.camera
+def setup_lights(scene, cam=None, height=2.2, family="word"):
+    cam = cam or scene.camera; ex = P["exposure"].get(family, 1.0)
     for o in [o for o in scene.objects if o.type == 'LIGHT']: bpy.data.objects.remove(o, do_unlink=True)
     k = max(1.0, height / 2.5); c = Vector((0, 0, height / 2)); D = P["dist"] * k
     back = cam.matrix_world.to_quaternion() @ Vector((0, 0, 1)); back.z = 0; back.normalize()        # from the subject towards the camera, on the ground plane
     az0 = math.atan2(back.y, back.x)
     def place(name, az_deg, el_deg, watts, size, col, kelvin=None):
         az = az0 + math.radians(az_deg); el = math.radians(el_deg)                                     # + = to the camera's left
-        ld = bpy.data.lights.new(name, 'AREA'); ld.energy = watts * k * k; ld.size = size * k; ld.color = col
+        ld = bpy.data.lights.new(name, 'AREA'); ld.energy = watts * k * k * ex; ld.size = size * k; ld.color = col
         if kelvin: _try(lambda: (setattr(ld, "use_temperature", True), setattr(ld, "temperature", kelvin)))
         _try(lambda: setattr(ld, "use_shadow", True))
         lo = bpy.data.objects.new(name, ld); scene.collection.objects.link(lo)
@@ -87,15 +90,19 @@ def setup_lights(scene, cam=None, height=2.2):
     return key, fill, rim
 
 # ------------------------------------------------------------------ materials
+def _boost(rgb):
+    import colorsys
+    h, s_, v = colorsys.rgb_to_hsv(*rgb[:3]); return colorsys.hsv_to_rgb(h, min(1.0, s_ * P["sat_boost"]), v)
 def _soft_nodes(m, rgb, src=None):
     """base colour = (rgb, or the texture / colour node already plugged in) x (top-to-bottom gradient) x (ambient occlusion); returns the output socket"""
     nt = m.node_tree; N = nt.nodes; L = nt.links
+    white = src is None and min(rgb[:3]) >= P["white_from"]; grad = P["grad"] * (0.4 if white else 1.0); floor = 0.94 if white else P["ao_floor"]
     if src is None:
-        col = N.new("ShaderNodeRGB"); col.outputs[0].default_value = (*rgb, 1); col.label = "ToyBase"; src = col.outputs[0]
+        col = N.new("ShaderNodeRGB"); col.outputs[0].default_value = (*(rgb if white else _boost(rgb)), 1); col.label = "ToyBase"; src = col.outputs[0]
     tc = N.new("ShaderNodeTexCoord"); sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
-    g = N.new("ShaderNodeMapRange"); L.new(sep.outputs["Z"], g.inputs[0]); g.inputs[3].default_value = 1.0 - P["grad"] / 2; g.inputs[4].default_value = 1.0 + P["grad"] / 2
+    g = N.new("ShaderNodeMapRange"); L.new(sep.outputs["Z"], g.inputs[0]); g.inputs[3].default_value = 1.0 - grad / 2; g.inputs[4].default_value = 1.0 + grad / 2
     ao = N.new("ShaderNodeAmbientOcclusion"); ao.inputs["Distance"].default_value = P["ao_dist"]; _try(lambda: setattr(ao, "samples", 16))
-    a = N.new("ShaderNodeMapRange"); L.new(ao.outputs["AO"], a.inputs[0]); a.inputs[3].default_value = P["ao_floor"]; a.inputs[4].default_value = 1.0
+    a = N.new("ShaderNodeMapRange"); L.new(ao.outputs["AO"], a.inputs[0]); a.inputs[3].default_value = floor; a.inputs[4].default_value = 1.0
     mul = N.new("ShaderNodeMath"); mul.operation = 'MULTIPLY'; L.new(g.outputs[0], mul.inputs[0]); L.new(a.outputs[0], mul.inputs[1])
     mix = N.new("ShaderNodeVectorMath"); mix.operation = 'SCALE'; mix.label = "ToyMix"; L.new(src, mix.inputs[0]); L.new(mul.outputs[0], mix.inputs["Scale"])
     return mix.outputs[0]
@@ -121,6 +128,21 @@ def mat(name, rgb, kind="matte", emit=0.0):
     """new soft-vinyl material. kind: matte (animals, food, cloth) | gloss (vehicles, plastic, eyes) | metal (coins, key, trumpet)"""
     m = bpy.data.materials.new(name); m.use_nodes = True
     return _style(m, _floor_dark(rgb), kind, emit)
+def convert_emission(scene):
+    """Sketchfab-style imports are an Emission shader with a baked texture: lights do nothing to them.
+    Rebuild each as a Principled BSDF driven by the same texture (alpha kept) so the rig and the toy materials apply."""
+    n = 0
+    for m in bpy.data.materials:
+        if not (m.use_nodes and m.node_tree) or _bsdf(m): continue
+        nt = m.node_tree; tex = next((x for x in nt.nodes if x.bl_idname == "ShaderNodeTexImage" and x.image), None)
+        out = next((x for x in nt.nodes if x.bl_idname == "ShaderNodeOutputMaterial" and x.is_active_output), None)
+        if not tex or not out or not any(x.bl_idname == "ShaderNodeEmission" for x in nt.nodes): continue
+        b = nt.nodes.new("ShaderNodeBsdfPrincipled"); b.name = "Principled BSDF"
+        nt.links.new(tex.outputs["Color"], b.inputs["Base Color"])
+        if any(x.bl_idname == "ShaderNodeBsdfTransparent" for x in nt.nodes): nt.links.new(tex.outputs["Alpha"], b.inputs["Alpha"])
+        for l in list(out.inputs["Surface"].links): nt.links.remove(l)
+        nt.links.new(b.outputs["BSDF"], out.inputs["Surface"]); n += 1
+    return n
 def restyle(scene, kind="matte"):
     """convert every material already on the model (built by wb.py's mat()) to the toy look, keeping its colour"""
     use = {}                                                     # material -> names of the objects using it
@@ -164,10 +186,10 @@ def bevel_hard(scene):
     return n
 
 # ------------------------------------------------------------------ everything
-def apply(scene, kind="matte", cam=None, height=None):
+def apply(scene, kind="matte", cam=None, height=None, family="word"):
     if height is None:
         zs = [(o.matrix_world @ Vector(c)).z for o in scene.objects if o.type in ('MESH', 'FONT', 'CURVE') and not o.hide_render for c in o.bound_box]
         height = (max(zs) - min(zs)) if zs else 2.2
-    setup_color(scene); setup_render(scene); setup_world(scene); setup_lights(scene, cam, height)
-    restyle(scene, kind); nb = bevel_hard(scene)
-    print("lookdev: applied kind=%s height=%.2f bevels=%d" % (kind, height, nb))
+    setup_color(scene); setup_render(scene); setup_world(scene); setup_lights(scene, cam, height, family)
+    nc = convert_emission(scene); restyle(scene, kind); nb = bevel_hard(scene)
+    print("lookdev: applied kind=%s family=%s height=%.2f bevels=%d emission_converted=%d" % (kind, family, height, nb, nc))
