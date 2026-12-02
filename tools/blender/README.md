@@ -110,4 +110,4 @@ python tools/convert_assets.py bosses ./incoming/bosses                         
 matte / gloss / metal materials with a top-to-bottom gradient and an AO node, automatic bevels, EEVEE AO, Standard view transform):
 `lookdev.apply(scene, kind)` after the model is built, `lookdev.mat(name, rgb, kind)` for new materials. All numbers live in `lookdev.P`.
 `lookdev_test.py` renders a saved `.blend` with its own settings and with the new ones (same camera); `lookdev_sheet.py` builds the comparison
-sheets in `tools/review/`. Findings: `tools/review/LOOKDEV.md`. No render script uses it yet.
+sheets in `tools/review/`. Findings: `tools/review/LOOKDEV.md`. Words are rendered with it (`render_word.py ... lookdev=matte|gloss`, `render_blend_word.py`); plan / run / check: `lookdev_plan.py`, `lookdev_run.sh`, `lookdev_check.py`. `builders_words6.py` holds the 33 remakes.

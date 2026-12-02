@@ -224,3 +224,30 @@ Trial 3 values as they are in `lookdev.P`, with `import_lift` lowered to 1.2 as 
 Before a full re-render: wire `lookdev.apply()` into `tail_word.py` / `tail2.py` (it is not called by any render script yet),
 pass `kind` per word (vehicles and plastic = gloss, metal things = metal, the rest matte), then re-render, run the blind
 naming test on everything, and only then convert.
+
+---
+
+# Roll-out to the word pictures (2 Dec 2026)
+
+All 349 word pictures now use the look-dev (`import_lift` 1.2, other values as in trial 3). Before / after of every word at
+80 px, alphabetical: `lookdev_words_before.jpg`, `lookdev_words_after.jpg`.
+
+| | |
+|---|---|
+| Re-rendered from the builder scripts | 264 |
+| Re-rendered from a saved `.blend` (imports and a few early models; whole-body animation only) | 52 |
+| Remade from scratch (`builders_words6.py`, feature card in each docstring) | 33 |
+
+How the sources were matched: every word was first rendered small and its silhouette compared with the picture in the game
+(`lookdev_check.py`); 13 words were switched to another builder file or `.blend`, 3 more (bear, deer, wolf) to `builders_meta.py`.
+For 28 words no saved model matched the shipped picture (their builders were never committed) — those were remade:
+piano guitar cookie horse bow box hen chicken rat turtle corn snow hamster mouse elephant jet cloud road foot trumpet web parrot
+goat butterfly pumpkin truck moth octopus. Five weak pictures found by the blind test were remade as well: hand nose whale glove shoe.
+Plan and overrides: `lookdev_plan.txt`, `lookdev_plan_remakes.txt`, `lookdev_overrides.json`.
+
+Blind naming test on all 349 (8 sheets, a fresh sub-agent each): **241 named on the first guess** (230 before the re-render).
+Of the 28 first remakes 24 were named correctly; hen, rat, jet, web were read as chicken, mouse, airplane, spider (look-alike
+families, already in AMBIG). The five second-pass remakes were all named correctly (shoe and glove as plurals).
+New in AMBIG: pen, marker, queen.
+
+Not done yet: letters, numbers, creatures (dino / sea / horse / car / train), bosses, decorations, mascot, objects.
