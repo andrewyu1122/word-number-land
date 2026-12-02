@@ -176,6 +176,7 @@ def bevel_hard(scene):
     for o in scene.objects:
         if o.type != 'MESH' or o.hide_render or not o.data.polygons: continue
         if any(md.type == 'BEVEL' for md in o.modifiers): continue
+        if o.data.users > 1: o.data = o.data.copy()              # linked duplicates: the smooth flag below is per mesh, so each object needs its own
         flat = sum(1 for p in o.data.polygons if not p.use_smooth) / len(o.data.polygons)
         if flat < 0.5: continue
         d = [x for x in o.dimensions if x > 1e-4]

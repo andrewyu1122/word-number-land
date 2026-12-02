@@ -282,5 +282,20 @@ frames because two identical frames merge); widths within a few pixels, the Chri
 Converter traps: the object `medal` (medal_idle + medal_jump_###) is mis-grouped by the `medal_[a-z0-9]+` rule - convert it by hand
 with one shared box; plant `_idle` pictures keep their own crop (not the s1-s3 box).
 
+## Roll-out 4 - numbers and operators (Dec 2026)
+
+Only n0-n10 and nq had a saved model (plus old backups of 11, 19, 27, 35, 47, 100). The backups show how the two-digit numbers
+were made, so `render_number.py` composes n11-n99 again from parts: white ten-columns from the 27 backup (one row up to 30, a front
+and a back row on a slab from 40), the single-digit character scaled 1.3 as the ones (7 and 9 use the two-column versions from
+the 27 and 19 backups), tens left arm + ones right arm, the small numeral, and the hats / glasses of 20-90 rebuilt from the
+pictures. 11-20 also get the jump of n10 and a sleep picture (now with closed lids on the ones too).
+n0-n10, nq and n100 come straight from their files (`render_blend_anim.py ... gloss number`); the four operators from
+`render_op.py` (minus = plus without the upright bar, equals = two bars; finer subdivision, smooth shading).
+Runner: `lookdev_run_numbers.sh <out>`, then `python tools/align_num.py <out> --out assets/num` and
+`python tools/convert_assets.py num <ops folder>`. Sources live in `game-assets/num` (`n27_src`, `n19_src`, `n11_src`, `n100_src`,
+`op_plus_src`, `op_times_src` `.blend`).
+Bug fixed on the way: `lookdev.bevel_hard` now gives linked duplicates their own mesh (the smooth flag is per mesh, so only the
+first of several objects sharing a cube got its bevel and the rest turned pillowy).
+
 Still on the old look: shell, acorn, pretzel, snail, hedgehog, peacock (the saved model is not the shipped picture), treasure chest
-(no usable source), scenes, and the numbers (next).
+(no usable source) and the scenes.
