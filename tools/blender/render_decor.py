@@ -1,8 +1,8 @@
-# blender -b --python render_decor.py -- <name e.g. dino_palm> <outdir (absolute)> [res]
+# blender -b --python render_decor.py -- <name e.g. dino_palm> <outdir (absolute)> [res] [matte|gloss]
 # Shop decorations: ONE still {name}_idle.png, transparent, object centred with its base near the bottom edge.
 import sys, os
 argv = sys.argv[sys.argv.index('--') + 1:]
-name, outdir = argv[:2]; res = argv[2] if len(argv) > 2 else '512'
+name, outdir = argv[:2]; res = argv[2] if len(argv) > 2 else '512'; lookdev = argv[3] if len(argv) > 3 else None
 P = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/')
 src = open(P + '/wb.py', encoding='utf-8').read()
 src = (src.replace('__NAME__', name).replace('__GROUP__', 'none').replace('__OUTDIR__', outdir.replace(os.sep, '/'))
@@ -24,4 +24,4 @@ def _fit_decor(m=0.04):
         cam.data.shift_x = -cam.data.shift_x; cam.data.shift_y = -cam.data.shift_y; bpy.context.view_layer.update(); v = w2c(scene, cam, p)
     return S, v.y
 ''' + tail
-exec(compile('PIPE = r"' + P + '"' + chr(10) + src + tail, 'decor_' + name, 'exec'), {'__name__': '__main__'})
+exec(compile('PIPE = r"' + P + '"' + chr(10) + 'LOOKDEV = ' + repr(lookdev) + chr(10) + src + tail, 'decor_' + name, 'exec'), {'__name__': '__main__'})

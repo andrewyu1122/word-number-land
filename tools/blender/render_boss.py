@@ -1,9 +1,9 @@
-# blender -b --python render_boss.py -- <meadow|road|sky|sea|room|night|space> <preview|full> <outdir (absolute)> [action,action]
+# blender -b --python render_boss.py -- <meadow|road|sky|sea|room|night|space> <preview|full> <outdir (absolute)> [action,action | -] [matte|gloss]
 # One boss, ONE camera for every state: {name}_idle.png, {name}_sleep.png, {name}_dance_001..024, {name}_hurt_001..012,
 # {name}_laugh_001..012, {name}_ko_001..024 (768 px like the original boss renders; preview = 256 px, every 3rd frame).
 import sys, os
 argv = sys.argv[sys.argv.index('--') + 1:]
-name, mode, outdir = argv[:3]; only = argv[3].split(',') if len(argv) > 3 else None
+name, mode, outdir = argv[:3]; only = argv[3].split(',') if len(argv) > 3 and argv[3] != '-' else None; lookdev = argv[4] if len(argv) > 4 else None
 P = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/')
 src = open(P + '/wb.py', encoding='utf-8').read()
 src = (src.replace('__NAME__', name).replace('__GROUP__', 'none').replace('__OUTDIR__', outdir.replace(os.sep, '/'))
@@ -63,6 +63,9 @@ world = bpy.data.worlds.get("World") or bpy.data.worlds.new("World"); scene.worl
 bg = world.node_tree.nodes.get("Background"); bg.inputs[0].default_value = (0.8, 0.8, 0.85, 1); bg.inputs[1].default_value = AMBIENT
 scene.render.engine = 'BLENDER_EEVEE'; scene.render.film_transparent = True; ims = scene.render.image_settings; ims.file_format = 'PNG'; ims.color_mode = 'RGBA'; ims.color_depth = '8'
 scene.view_settings.view_transform = 'Standard'; scene.eevee.use_shadows = True; scene.eevee.taa_render_samples = 16 if PREV else 64
+if LOOKDEV:                               # toy look-dev replaces the flat boss light
+    import sys as _sys; _sys.path.insert(0, PIPE); import lookdev as _ld; _ld.apply(scene, LOOKDEV, cam)
+    if PREV: scene.eevee.taa_render_samples = 16
 for nm, fn, n in ACTL:
     restore(); fn(H)
     if n == 1:
@@ -73,4 +76,4 @@ for nm, fn, n in ACTL:
 restore()
 print("DONE", PREFIX, MODE, "S=%.2f" % Sc, flush=True)
 '''
-exec(compile('PIPE = r"' + P + '"' + chr(10) + 'MODE = "' + mode + '"; only = ' + repr(only) + chr(10) + src + TAIL, 'boss_' + name, 'exec'), {'__name__': '__main__'})
+exec(compile('PIPE = r"' + P + '"' + chr(10) + 'MODE = "' + mode + '"; only = ' + repr(only) + '; LOOKDEV = ' + repr(lookdev) + chr(10) + src + TAIL, 'boss_' + name, 'exec'), {'__name__': '__main__'})

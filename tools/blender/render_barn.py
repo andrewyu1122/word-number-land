@@ -1,7 +1,7 @@
-# blender -b --python render_barn.py -- <outdir (absolute)> [name builders]     e.g. garage builders_car.py | tunnel builders_train.py
+# blender -b --python render_barn.py -- <outdir (absolute)> [name builders [matte|gloss]]     e.g. garage builders_car.py | tunnel builders_train.py
 # Horse Ranch "egg": barn_s0..s3.png (door closed -> nearly open) + barn_hatch_001..024.png, all with ONE camera.
 import sys, os
-_a = sys.argv[sys.argv.index('--') + 1:]; out = _a[0]; nm = _a[1] if len(_a) > 1 else 'barn'; bld = _a[2] if len(_a) > 2 else 'builders_horse.py'
+_a = sys.argv[sys.argv.index('--') + 1:]; out = _a[0]; nm = _a[1] if len(_a) > 1 else 'barn'; bld = _a[2] if len(_a) > 2 else 'builders_horse.py'; lookdev = _a[3] if len(_a) > 3 else None
 P = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/')
 src = open(P + '/wb.py', encoding='utf-8').read()
 src = (src.replace('__NAME__', nm).replace('__GROUP__', 'hatch').replace('__OUTDIR__', out.replace(os.sep, '/'))
@@ -20,4 +20,4 @@ for _nm, _fn in EXTRA_STILLS:
     scene.render.filepath = f"{OUTDIR}/{_nm}.png"; bpy.ops.render.render(write_still=True)
 print("DONE stills", flush=True)
 '''
-exec(compile('PIPE = r"' + P + '"' + chr(10) + src + tail + stills, 'barn', 'exec'), {'__name__': '__main__'})
+exec(compile('PIPE = r"' + P + '"' + chr(10) + 'LOOKDEV = ' + repr(lookdev) + chr(10) + src + tail + stills, 'barn', 'exec'), {'__name__': '__main__'})

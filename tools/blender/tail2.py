@@ -114,6 +114,8 @@ if MODE != "check":
     for kk,v in (("shadow_ray_count",2),("shadow_step_count",4)):
         if hasattr(scene.eevee,kk): setattr(scene.eevee,kk,v)
     scene.camera=cam
+    if globals().get('LOOKDEV'):       # toy look-dev: lights, sky, materials, bevels, AO - the camera stays as fitted above
+        import sys as _sys; _sys.path.insert(0, PIPE); import lookdev as _ld; _ld.apply(scene, LOOKDEV, cam)
     if PREV:
         for a in (ACTIONS if KIND in ("horse", "car", "train") else NEW):
             apply(a)
