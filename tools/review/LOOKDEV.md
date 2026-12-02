@@ -297,5 +297,11 @@ Runner: `lookdev_run_numbers.sh <out>`, then `python tools/align_num.py <out> --
 Bug fixed on the way: `lookdev.bevel_hard` now gives linked duplicates their own mesh (the smooth flag is per mesh, so only the
 first of several objects sharing a cube got its bevel and the rest turned pillowy).
 
-Still on the old look: shell, acorn, pretzel, snail, hedgehog, peacock (the saved model is not the shipped picture), treasure chest
-(no usable source) and the scenes.
+## Roll-out 5 - the last seven without a model (Dec 2026)
+
+shell, acorn, pretzel (treasures), snail, hedgehog, peacock (garden) and the treasure chest had no model matching the shipped
+picture, so they were remade in `builders_rest.py` (feature cards in the docstrings) and rendered with the look-dev through
+`lookdev_run_rest.sh <outroot>`. The chest is one model: frame 1 = `chest_closed`, the 24-frame `open` action = `chest_open_anim`,
+its last frame = `chest_open`. Same heights and frame counts as before; widths differ because these are new shapes.
+
+Still on the old look: the scenes (backgrounds are meant to stay quieter than the characters; not planned).
