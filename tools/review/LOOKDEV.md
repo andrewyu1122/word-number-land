@@ -269,5 +269,18 @@ height, a width within 6 % and the same number of frames as the file it replaces
 The models are unchanged; cars and trains are gloss, everything else matte. The bosses lose their flat, dim light.
 Letter tiles are a little less pure white than before (the trade-off noted in trial 3).
 
-Still on the old look: numbers (only n0-n10 and nq have a saved model; n11-n100 do not, and changing part of the family would
-make it inconsistent), mascot, objects (medals, chest, shapes, colours, hats), garden, scenes.
+## Roll-out 3 - mascot, objects, garden (Dec 2026)
+
+| Set | How | Files |
+|---|---|---|
+| Mascot | `LD=matte render_mascot.py full <out> idle,happy,...,hug,sleep` (sleep must be last); Christmas mascot through `render_word.py mascot_xmas wave full <out> builders_xmas2.py nosleep,lookdev=matte` | 18 states + 2 |
+| Objects (treasures, toddler shapes and colours, medals, hats) | from the saved `.blend` with its own camera and animation: `render_blend_anim.py`, plan `tools/review/lookdev_plan_objects.txt` (medals, crown, trophy = gloss) | 49 characters |
+| Garden (plants s1-s3 + idle, animals idle + move) | same, plan `tools/review/lookdev_plan_garden.txt` | 57 plan lines |
+
+Runner: `lookdev_run_blends.sh <plan> <outdir> [preview]`. Same heights and frame counts as before (medal spins store 22 instead of 23
+frames because two identical frames merge); widths within a few pixels, the Christmas mascot is padded back to its old 253 px canvas.
+Converter traps: the object `medal` (medal_idle + medal_jump_###) is mis-grouped by the `medal_[a-z0-9]+` rule - convert it by hand
+with one shared box; plant `_idle` pictures keep their own crop (not the s1-s3 box).
+
+Still on the old look: shell, acorn, pretzel, snail, hedgehog, peacock (the saved model is not the shipped picture), treasure chest
+(no usable source), scenes, and the numbers (next).

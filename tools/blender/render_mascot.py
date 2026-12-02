@@ -1,4 +1,6 @@
 # blender -b --python render_mascot.py -- <check|preview|full> <outdir> [action,action,...]
+# Env (all optional): LD=matte  toy look-dev (tools/blender/lookdev.py);  MB=builders_xmas2.py MN=mascot_xmas MP=mascot_xmas  another builder / BUILD key / file prefix.
+# Besides the 12 verbs the action list may name the base states: idle (48-frame loop), idlestill (frame 1 as _idle.png), happy, cheer, wave, think, sleep (still).
 # Renders the mascot's Read-mode action loops with EXACTLY the camera the existing mascot_idle was rendered with
 # (set-wide scale measured on "happy", framing from the idle loop), so new states line up with idle/happy/wave/...
 import sys, os
@@ -6,9 +8,10 @@ argv = sys.argv[sys.argv.index('--') + 1:]
 mode, outdir = argv[:2]; only = argv[2].split(',') if len(argv) > 2 else None
 P = os.path.dirname(os.path.abspath(__file__)).replace(os.sep, '/')
 src = open(P + '/wb.py', encoding='utf-8').read()
-src = (src.replace('__NAME__', 'mascot').replace('__GROUP__', 'none').replace('__OUTDIR__', outdir.replace(os.sep, '/'))
+_E = os.environ.get; LD = _E('LD'); MB = _E('MB', 'builders_mascot3.py'); MN = _E('MN', 'mascot'); MP = _E('MP', 'mascot')
+src = (src.replace('__NAME__', MN).replace('__GROUP__', 'none').replace('__OUTDIR__', outdir.replace(os.sep, '/'))
           .replace('__IDLE__', 'True').replace('__ANIM__', 'True').replace('__FIXED__', 'None').replace('__MEAS__', 'False')
-          .replace('__NFRAMES__', '24').replace('__BUILDERS__', 'builders_mascot3.py').replace('__RES__', '512'))
+          .replace('__NFRAMES__', '24').replace('__BUILDERS__', MB).replace('__RES__', '512'))
 src = src.replace('ACTS[GROUP](H)', 'ACTS["none"] = lambda h: None\nACTS[GROUP](H)')
 TAIL = r'''
 import json as _json
@@ -83,18 +86,30 @@ for kk,v_ in (("shadow_ray_count",2),("shadow_step_count",4)):
 if MODE == "preview": scene.render.resolution_x=scene.render.resolution_y=256
 if MODE == "idlecheck":
     run_act("idle", 48); scene.frame_set(1); scene.render.filepath=f"{OUTDIR}/mascot_idlecheck.png"; bpy.ops.render.render(write_still=True)
+if LOOKDEV:                               # toy look-dev: lights, sky, materials - the camera stays as fitted above
+    import sys as _sys; _sys.path.insert(0, PIPE); import lookdev as _ld; _ld.apply(scene, LOOKDEV, cam)
+    if MODE == "preview": scene.eevee.taa_render_samples = 16
 for a in (ONLY or NEW_ACTIONS):
     if MODE == "idlecheck": break
-    run_act(a); b = frame_box(range(1, 25))
+    if a == "sleep":                       # still: eyes closed (wb.SLEEP)
+        restore(); SLEEP(); scene.render.filepath=f"{OUTDIR}/{MP}_sleep.png"; bpy.ops.render.render(write_still=True)
+        for o in [o for o in bpy.data.objects if o.name.startswith("Lid")]: bpy.data.objects.remove(o, do_unlink=True)
+        for e in EYES: e.hide_render = False
+        continue
+    if a == "idlestill":
+        run_act("idle", 48); scene.frame_set(1); scene.render.filepath=f"{OUTDIR}/{MP}_idle.png"; bpy.ops.render.render(write_still=True); continue
+    NF = 48 if a == "idle" else 24
+    run_act(a, NF); b = frame_box(range(1, 25))
     print("ACT", a, b, "outside_frame" if (b[0] < 0 or b[1] > 1 or b[2] < 0 or b[3] > 1) else "", "exceeds_old", [round(old[0]-b[0], 3), round(b[1]-old[1], 3), round(old[2]-b[2], 3), round(b[3]-old[3], 3)], flush=True)
     if MODE == "check": continue
     if MODE == "preview":
         for f in (1, 4, 7, 10, 13, 16, 19, 22):
-            scene.frame_set(f); scene.render.filepath=f"{OUTDIR}/mascot_{a}_{f:03d}.png"; bpy.ops.render.render(write_still=True)
+            scene.frame_set(f); scene.render.filepath=f"{OUTDIR}/{MP}_{a}_{f:03d}.png"; bpy.ops.render.render(write_still=True)
     else:
-        scene.frame_start, scene.frame_end = 1, 24; scene.render.filepath=f"{OUTDIR}/mascot_{a}_###"; bpy.ops.render.render(animation=True)
+        scene.frame_start, scene.frame_end = 1, NF; scene.render.filepath=f"{OUTDIR}/{MP}_{a}_###"; bpy.ops.render.render(animation=True)
 restore()
-if MODE == "full": bpy.ops.wm.save_as_mainfile(filepath=f"{OUTDIR}/mascot_actions.blend")
+if MODE == "full" and not LOOKDEV: bpy.ops.wm.save_as_mainfile(filepath=f"{OUTDIR}/mascot_actions.blend")
 print("DONE mascot", MODE, flush=True)
 '''.replace('__MODE__', mode).replace('__ONLY__', repr(only))
+TAIL = 'LOOKDEV = ' + repr(LD) + '; MP = ' + repr(MP) + chr(10) + TAIL
 exec(compile('PIPE = r"' + P + '"' + chr(10) + src + TAIL, 'mascot', 'exec'), {'__name__': '__main__'})
