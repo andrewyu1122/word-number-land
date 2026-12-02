@@ -251,3 +251,23 @@ families, already in AMBIG). The five second-pass remakes were all named correct
 New in AMBIG: pen, marker, queen.
 
 Not done yet: letters, numbers, creatures (dino / sea / horse / car / train), bosses, decorations, mascot, objects.
+
+---
+
+# Roll-out to the collections, eggs, bosses, decorations and letters (2 Dec 2026)
+
+| Family | How | Count |
+|---|---|---|
+| Dino Island, Coral Reef, Horse Ranch, Car City, Train Station | rebuilt from the builders, `render_char.py <name> <kind> full <out> matte|gloss` | 80 characters x 6 states |
+| egg, seaegg, barn, garage, tunnel | `render_barn.py <out> <name> <builders> matte` | 5 x (4 stills + hatch) |
+| Bosses | `render_boss.py <name> full <out> - matte` | 7 x 6 states |
+| Shop decorations | `render_decor.py <name> <out> 512 matte` | 40 |
+| Letters | from the saved `.blend` (the jump is stored in the file), `render_blend_letter.py`, family "letter" (exposure 1.6) | 26 lowercase (idle, jump, no) + 26 uppercase (idle, jump) |
+
+Runners: `lookdev_run_sets.sh <outroot>`, `lookdev_run_letters.sh <outroot>`. 717 WebP files replaced; every one has the same pixel
+height, a width within 6 % and the same number of frames as the file it replaces, so nothing changes size in the game.
+The models are unchanged; cars and trains are gloss, everything else matte. The bosses lose their flat, dim light.
+Letter tiles are a little less pure white than before (the trade-off noted in trial 3).
+
+Still on the old look: numbers (only n0-n10 and nq have a saved model; n11-n100 do not, and changing part of the family would
+make it inconsistent), mascot, objects (medals, chest, shapes, colours, hats), garden, scenes.
