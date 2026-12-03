@@ -192,11 +192,13 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 /* shop & decorating */
 .island .daynight.buildbtn{right:auto;left:10px;top:auto;bottom:8px;width:auto;padding:0 12px;font-size:15px;font-weight:700;color:var(--ink);gap:4px;display:flex;z-index:7}
 .island.building{box-shadow:0 0 0 4px var(--sun),0 8px 0 rgba(0,0,0,.12)}
-.island .decor{position:absolute;transform:translateX(-50%);background:none;z-index:1;touch-action:none}
+.island .decor{position:absolute;transform:translateX(-50%);background:none;z-index:2;touch-action:none}
 .island .decor img,.island .decor .emoji{height:var(--dh,56px);font-size:calc(var(--dh,56px)*.8);line-height:1;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
 .island .decor.front{z-index:3}
-.island.building .decor{outline:2px dashed rgba(255,255,255,.9);outline-offset:2px;border-radius:10px;cursor:grab}
-.island .decor.drag{z-index:8;transform:translateX(-50%) scale(1.15)}
+.island.building .decor{outline:2px dashed rgba(255,255,255,.9);outline-offset:2px;border-radius:10px;cursor:grab;z-index:9}
+.island.building .dino,.island.building .egg,.island.building .eggprog{pointer-events:none}
+.island.building .egg,.island.building .dino{opacity:.55}
+.island .decor.drag{z-index:10 !important;transform:translateX(-50%) scale(1.15)}
 .island .decor .rm{position:absolute;right:-10px;top:-10px;width:24px;height:24px;border-radius:50%;background:var(--rose);color:#fff;font-size:13px;font-weight:700;display:none;place-items:center;box-shadow:0 2px 0 rgba(0,0,0,.2)}
 .island.building .decor .rm{display:grid}
 .island .decor.poke img,.island .decor.poke .emoji{animation:wiggle .5s ease-in-out}
@@ -1314,7 +1316,7 @@ function coins(){if(store.coins==null){store.coins=Math.min(300,Math.floor((stor
 let buildMode=false;
 function ownedCount(setId,k){return ((store.owned||{})[setId+'_'+k])||0;}
 function placedCount(setId,k){return ((store.decor||{})[setId]||[]).filter(d=>d.k===k).length;}
-function renderDecor(el,st){const list=((store.decor||{})[st.id])||[];const H=el.clientHeight||190;const scale=H>=240?1.4:1;
+function renderDecor(el,st){const list=((store.decor||{})[st.id])||[];if(!store.decorFix){store.decorFix=1;Object.values(store.decor||{}).forEach(L=>L.forEach((d,i)=>{if(d.x>0.34&&d.x<0.66&&d.y>24){d.x=i%2?0.72+Math.random()*0.2:0.08+Math.random()*0.2;d.y=8+Math.random()*20;}}));save();}const H=el.clientHeight||190;const scale=H>=240?1.4:1;
   list.forEach((d,i)=>{const def=(DECOR[st.id]||[]).find(x=>x[0]===d.k);if(!def)return;const b=document.createElement('button');b.className='decor'+(d.y<22?' front':'');b.style.left=(d.x*100)+'%';b.style.bottom=(d.y*scale)+'px';b.style.setProperty('--dh',((def[3]>=80?84:def[3]>=40?64:50)*scale)+'px');b.appendChild(decorEl(st.id,d.k,def[2]));
     const rm=document.createElement('span');rm.className='rm';rm.textContent='✕';b.appendChild(rm);
     rm.addEventListener('pointerdown',e=>{e.stopPropagation();});rm.onclick=e=>{e.stopPropagation();list.splice(list.indexOf(d),1);save();sfxWhoosh();renderIsland();};
@@ -1322,7 +1324,7 @@ function renderDecor(el,st){const list=((store.decor||{})[st.id])||[];const H=el
     b.addEventListener('pointerdown',e=>{e.stopPropagation();if(!buildMode)return;sx=e.clientX;sy=e.clientY;ox=d.x;oy=d.y;drag=true;b.classList.add('drag');b.setPointerCapture&&b.setPointerCapture(e.pointerId);});
     b.addEventListener('pointermove',e=>{if(!drag)return;const r=el.getBoundingClientRect();d.x=Math.max(0.04,Math.min(0.96,ox+(e.clientX-sx)/r.width));d.y=Math.max(0,Math.min(70,oy-(e.clientY-sy)/scale));b.style.left=(d.x*100)+'%';b.style.bottom=(d.y*scale)+'px';b.classList.toggle('front',d.y<22);});
     const end=()=>{if(!drag)return;drag=false;b.classList.remove('drag');save();};b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
-    b.onclick=e=>{e.stopPropagation();if(buildMode)return;b.classList.remove('poke');void b.offsetWidth;b.classList.add('poke');sfxPop(i%8);};
+    b.onclick=e=>{e.stopPropagation();if(buildMode)return;sfxPop(i%8);buildMode=true;renderIsland();setTimeout(()=>{const t=$('#buildTray');if(t)t.scrollIntoView({block:'end',behavior:'smooth'});},60);};
     el.appendChild(b);});}
 function renderBuildTray(){const tray=$('#buildTray');if(!buildMode){tray.style.display='none';return;}const st=viewSet();tray.style.display='';const c=coins();
   tray.innerHTML='<div class="bhead"><span>🛠️ Build '+st.title+'</span><span class="coins">🪙 '+c+'</span><button id="buildDone">Done</button></div><div class="items" id="buildItems"></div><p>Tap to buy and place · drag things on the picture to move them · ✕ puts them back in your bag</p>';
@@ -1330,7 +1332,7 @@ function renderBuildTray(){const tray=$('#buildTray');if(!buildMode){tray.style.
     b.onclick=()=>{if(!store.decor)store.decor={};if(!store.owned)store.owned={};const list=store.decor[st.id]||(store.decor[st.id]=[]);
       if(spare<=0){if(coins()<price){sfxWrong();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}store.coins-=price;store.owned[st.id+'_'+k]=ownedCount(st.id,k)+1;sfxNamed('chest',synthWin);}else sfxPop(4);
       if(list.length>=14){list.shift();}
-      list.push({k,x:0.15+Math.random()*0.7,y:28+Math.random()*26});save();renderIsland();};
+      const side=Math.random()<.5;list.push({k,x:side?0.08+Math.random()*0.24:0.68+Math.random()*0.24,y:6+Math.random()*26});save();renderIsland();};
     items.appendChild(b);});
   $('#buildDone').onclick=()=>{buildMode=false;sfxPop(5);renderIsland();};}
 
