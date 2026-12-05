@@ -194,7 +194,7 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .island.building{box-shadow:0 0 0 4px var(--sun),0 8px 0 rgba(0,0,0,.12)}
 .island .decor{position:absolute;transform:translateX(-50%);background:none;z-index:2;touch-action:none}
 .island .decor img,.island .decor .emoji{height:var(--dh,56px);font-size:calc(var(--dh,56px)*.8);line-height:1;display:block;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}
-.island .decor.front{z-index:3}
+.island .decor.front{z-index:2}
 .island.building .decor{outline:2px dashed rgba(255,255,255,.9);outline-offset:2px;border-radius:10px;cursor:grab;z-index:9}
 .island.building .dino,.island.building .egg,.island.building .eggprog{pointer-events:none}
 .island.building .egg,.island.building .dino{opacity:.55}
@@ -329,7 +329,7 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .island .egg.wob .shell{animation:eggwob .5s ease-in-out}
 @keyframes eggwob{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 .island .eggprog{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:rgba(255,255,255,.9);color:var(--ink);font-weight:700;font-size:14px;padding:3px 12px;border-radius:999px;white-space:nowrap;z-index:3}
-.island .dino{position:absolute;bottom:26px;height:70px;background:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18));animation:roam var(--d,22s) linear infinite;animation-delay:var(--dl,0s);z-index:2}
+.island .dino{position:absolute;bottom:26px;height:70px;background:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.18));animation:roam var(--d,22s) linear infinite;animation-delay:var(--dl,0s);z-index:3}
 .island .dino img{height:100%}
 .island .dino .emoji{font-size:58px;line-height:70px;display:block}
 .island .dino.ai{animation:none;left:50%;transition:none}
@@ -1332,7 +1332,7 @@ function renderBuildTray(){const tray=$('#buildTray');if(!buildMode){tray.style.
     b.onclick=()=>{if(!store.decor)store.decor={};if(!store.owned)store.owned={};const list=store.decor[st.id]||(store.decor[st.id]=[]);
       if(spare<=0){if(coins()<price){sfxWrong();b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');return;}store.coins-=price;store.owned[st.id+'_'+k]=ownedCount(st.id,k)+1;sfxNamed('chest',synthWin);}else sfxPop(4);
       if(list.length>=14){list.shift();}
-      const side=Math.random()<.5;list.push({k,x:side?0.08+Math.random()*0.24:0.68+Math.random()*0.24,y:6+Math.random()*26});save();renderIsland();};
+      const side=Math.random()<.5;list.push({k,x:side?0.08+Math.random()*0.24:0.68+Math.random()*0.24,y:22+Math.random()*18});save();renderIsland();};
     items.appendChild(b);});
   $('#buildDone').onclick=()=>{buildMode=false;sfxPop(5);renderIsland();};}
 
@@ -1536,7 +1536,7 @@ function startIslandLife(el,st,names){
           const far=c.x<0.5?0.9:0.1;c.state='chase';c.follow=null;c.tx=far;c.cool=o.cool=t+12000;setArt(c,'run');o.state='chase';o.follow=c;setArt(o,'run');bubble(c,'😝');setTimeout(()=>bubble(o,'💨'),300);setTimeout(()=>{if(o.state==='chase'){o.follow=null;o.tx=o.x;}},3200);}
         else{[c,o].forEach(z=>{z.state='chat';z.until=t+1600;z.cool=t+9000;setArt(z,st.happy);});c.dir=o.x>c.x?1:-1;o.dir=-c.dir;bubble(c,pick(['❤️','😄','🎵']));setTimeout(()=>bubble(o,pick(['❤️','😆','⭐'])),400);}}}
       if(c.fly){const want=(c.state==='tofood'||c.state==='eat'||c.state==='sleep'||c.state==='woke')?c.gy:c.ay;c.y+=(want-c.y)*Math.min(1,dt*2.2);}
-      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(c.y+(sea?Math.sin(t/700+c.x*9)*8:c.fly&&c.y>c.gy+10?Math.sin(t/500+c.x*7)*7:0))+'px';c.b.style.transform='translateX(-50%) scaleX('+(-c.dir)+')';c.b.style.zIndex=sea?2:(c.state==='happy'?3:2);if(c.fly&&c.state==='idle'&&c.until>t+900)c.until=t+900;
+      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(c.y+(sea?Math.sin(t/700+c.x*9)*8:c.fly&&c.y>c.gy+10?Math.sin(t/500+c.x*7)*7:0))+'px';c.b.style.transform='translateX(-50%) scaleX('+(-c.dir)+')';c.b.style.zIndex=3;if(c.fly&&c.state==='idle'&&c.until>t+900)c.until=t+900;
     });
     requestAnimationFrame(tick);};
   requestAnimationFrame(tick);
