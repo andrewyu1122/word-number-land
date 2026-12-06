@@ -333,6 +333,9 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 .island .dino img{height:100%}
 .island .dino .emoji{font-size:58px;line-height:70px;display:block}
 .island .dino.ai{animation:none;left:50%;transition:none}
+.island .dino.ai.frontrow{height:62px}
+.island .dino.ai.backrow{height:50px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.14)) saturate(.92)}
+@media (min-width:760px){.island .dino.ai.frontrow{height:88px}.island .dino.ai.backrow{height:72px}}
 .island .dino.ai.hopit .emoji,.island .dino.ai.hopit img{animation:hop .6s ease-in-out}
 .island .daynight.worldsw{right:54px}
 .island .daynight{position:absolute;right:10px;top:8px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.85);font-size:18px;display:grid;place-items:center;z-index:6;box-shadow:0 3px 0 rgba(0,0,0,.15)}
@@ -1490,7 +1493,7 @@ function renderIsland(){const el=$('#island');if(!el)return;const st=viewSet();c
     const egg=document.createElement('button');egg.className='egg art';egg.dataset.stage=stage;egg.dataset.kind=st.egg;const ei=img(A+'dino/'+st.egg+'_s'+stage+'.webp');ei.onerror=()=>{egg.classList.remove('art');egg.innerHTML='<div class="shell"></div>';};egg.appendChild(ei);
     egg.onclick=()=>{egg.classList.remove('wob');void egg.offsetWidth;egg.classList.add('wob');sfxNamed('crack',()=>synthPop(stage*2));vib(20);};el.appendChild(egg);
     const pr=document.createElement('span');pr.className='eggprog';pr.textContent='⭐ '+d.prog+' / '+goal;el.appendChild(pr);}
-  startIslandLife(el,st,d.hatched.length>=st.list.length?shuffle(d.hatched.slice()).slice(0,8):d.hatched.slice(-7));
+  startIslandLife(el,st,d.hatched.slice());
 }
 let nightOverride=null;
 function isNight(){if(nightOverride!==null)return nightOverride;const h=new Date().getHours();return h>=20||h<6;}
@@ -1501,8 +1504,9 @@ let islandRun=0;
 function startIslandLife(el,st,names){
   const run=++islandRun;const sea=st.id==='sea';const W=()=>el.clientWidth||360;
   const mk=(name,i)=>{const b=document.createElement('button');b.className='dino ai';const wrap=dinoEl(name,st.move);b.appendChild(wrap);el.appendChild(b);
-    const fly=!sea&&SKY_DINOS.includes(name);const c={name,b,wrap,fly,x:0.1+0.8*((i*0.37)%1),y:sea?(20+(i*29)%80):26,gy:26,ay:0,tx:Math.random(),dir:1,state:'walk',until:0,speed:(0.02+Math.random()*0.018)*(fly?1.5:1),cool:0,art:st.move};
-    if(fly){c.ay=el.clientHeight*(0.42+0.12*((i*0.61)%1));c.y=c.ay;c.art='';}
+    const fly=!sea&&SKY_DINOS.includes(name);const many=names.length>8;const back=many&&!sea&&!fly&&i%2===1;if(many){b.classList.add(back?'backrow':'frontrow');}
+    const c={name,b,wrap,fly,back,x:0.06+0.88*((i*0.37)%1),y:sea?(20+(i*29)%80):(back?46:22),gy:back?46:22,ay:0,tx:Math.random(),dir:1,state:'walk',until:0,speed:(0.02+Math.random()*0.018)*(fly?1.5:1),cool:0,art:st.move};
+    if(fly){c.af=0.42+0.14*((i*0.61)%1);c.ay=(el.clientHeight||190)*c.af;c.y=c.ay;c.art='';}
     b.onclick=e=>{e.stopPropagation();poke(c);};return c;};
   const cs=names.map(mk);const night=isNight();
   if(night)cs.forEach((c,i)=>{c.x=0.1+0.8*(i+0.5)/names.length;c.state='sleep';c.until=Infinity;c.dir=i%2?1:-1;});
@@ -1532,11 +1536,11 @@ function startIslandLife(el,st,names){
         }else c.x+=c.dir*sp*dt;}
       else if(c.state!=='sleep'&&c.state!=='woke'&&t>c.until){c.state='walk';let tx,tries=0;do{tx=eggHot&&Math.random()<.4?0.5+(Math.random()-.5)*.4:0.06+Math.random()*0.88;tries++;}while(tries<8&&cs.some(o=>o!==c&&Math.abs(o.tx-tx)<0.14));c.tx=tx;setArt(c,st.move);}
       // meet a friend
-      if(c.state==='walk'&&t>c.cool){const o=c.fly?null:cs.find(o=>o!==c&&!o.fly&&o.state==='walk'&&t>o.cool&&Math.abs(o.x-c.x)<0.13);if(o&&Math.random()<.02){if(Math.random()<.45){ // play chase: c runs away, o follows
+      if(c.state==='walk'&&t>c.cool){const o=c.fly?null:cs.find(o=>o!==c&&!o.fly&&o.back===c.back&&o.state==='walk'&&t>o.cool&&Math.abs(o.x-c.x)<0.13);if(o&&Math.random()<.02){if(Math.random()<.45){ // play chase: c runs away, o follows
           const far=c.x<0.5?0.9:0.1;c.state='chase';c.follow=null;c.tx=far;c.cool=o.cool=t+12000;setArt(c,'run');o.state='chase';o.follow=c;setArt(o,'run');bubble(c,'😝');setTimeout(()=>bubble(o,'💨'),300);setTimeout(()=>{if(o.state==='chase'){o.follow=null;o.tx=o.x;}},3200);}
         else{[c,o].forEach(z=>{z.state='chat';z.until=t+1600;z.cool=t+9000;setArt(z,st.happy);});c.dir=o.x>c.x?1:-1;o.dir=-c.dir;bubble(c,pick(['❤️','😄','🎵']));setTimeout(()=>bubble(o,pick(['❤️','😆','⭐'])),400);}}}
-      if(c.fly){const want=(c.state==='tofood'||c.state==='eat'||c.state==='sleep'||c.state==='woke')?c.gy:c.ay;c.y+=(want-c.y)*Math.min(1,dt*2.2);}
-      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(c.y+(sea?Math.sin(t/700+c.x*9)*8:c.fly&&c.y>c.gy+10?Math.sin(t/500+c.x*7)*7:0))+'px';c.b.style.transform='translateX(-50%) scaleX('+(-c.dir)+')';c.b.style.zIndex=3;if(c.fly&&c.state==='idle'&&c.until>t+900)c.until=t+900;
+      if(c.fly){c.ay=(el.clientHeight||190)*c.af;const want=(c.state==='tofood'||c.state==='eat'||c.state==='sleep'||c.state==='woke')?c.gy:c.ay;c.y+=(want-c.y)*Math.min(1,dt*2.2);}
+      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(c.y+(sea?Math.sin(t/700+c.x*9)*8:c.fly&&c.y>c.gy+10?Math.sin(t/500+c.x*7)*7:0))+'px';c.b.style.transform='translateX(-50%) scaleX('+(-c.dir)+')';c.b.style.zIndex=c.back?2:3;if(c.fly&&c.state==='idle'&&c.until>t+900)c.until=t+900;
     });
     requestAnimationFrame(tick);};
   requestAnimationFrame(tick);
