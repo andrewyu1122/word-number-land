@@ -75,6 +75,7 @@ Home tile 🎮 → `openArcade()`. All three modes use `quickQ(kind,n)` (one-tap
 - **Blitz**: 60 s, +10 × combo multiplier (×1–×5), a wrong answer costs 2 s; best score in `store.best.blitz`.
 - **Boss Battle**: the 7 map bosses; boss HP 10 (+2 per earlier win, `store.bossWins`), 3 hearts, a time bar per question that gets shorter each win.
 - Boss reactions (`bossHurt`, `bossLaugh`, `bossPose`): a hit = red flash, knock-back, 💥, "−1", "Ouch!"; a wrong answer = the boss laughs and heals 1 HP (green glow, "+1 💚"); ≤35% HP = bandage + trembling; 0 HP = spin-out. Dedicated art is used automatically when present: `assets/bosses/{scene}_hurt.webp`, `_laugh.webp`, `_ko.webp` (preloaded by `bossPreload`), otherwise the idle/dance/sleep pictures with CSS effects.
+- Boss thinking time is personal and adaptive: `store.bossTime` (starts 16 s, range 10–30). A timeout adds 2 s for the rest of the battle and for next time (and costs a heart, but the boss does not heal); a win with no timeouts and quick answers removes 1 s. Each earlier win over the same boss removes 0.4 s.
 - **Duel**: `#duel` overlay split in two halves (top rotated 180°); each player picks their own question kind, first to 7 wins.
 Ideas not built yet: spending stars in a shop to decorate the worlds, shiny (rare) creatures, daily mystery box, more arcade games (falling letters, race).
 
