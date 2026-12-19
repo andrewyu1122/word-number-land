@@ -102,6 +102,8 @@ In Dec 2026 a blind test (unlabelled, shuffled sheets) named only 73% of 349 pic
 `MEDALS` + `medalEarned()` in index.html; art `assets/objects/medal_{name}_{idle,spin}.webp`; earned medals in `store.medals`; shown in the album and awarded by `checkMedals()` after a round or a hatch.
 Read-mode action sentences use `assets/mascot/mascot_{verb}.webp` (`VERBS`).
 
+- Read level 2 ("Listen and spell") draws from `SPELL_CONTENT` (verbs, adjectives, colours, mom/dad…) plus at most one function word per round (`listenSpellQueue`). Verbs in `VERBS` make the mascot act the word out. Voice: `tools/make_audio12.py`.
+
 ## Parent report, limits, hints
 - `store.log[date]={secs,stars,words[]}` feeds Settings → Parent report (7-day minutes, learned / tricky words, math skill) and the Monday weekly recap.
 - `store.limit` (minutes/day) shows the bedtime overlay; a grown-up holds the button for 5 more minutes.

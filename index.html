@@ -1716,7 +1716,7 @@ function wordDone(voiceOnly){
   if(w.sight){if(!store.sw)store.sw={};store.sw[w.word]=(store.sw[w.word]||0)+(stars===3?1:0);}else{store.words[w.word]=Math.max(store.words[w.word]||0,stars);store.album[w.word]=true;srUpdate(w.word,stars);}logWord(w.word);S.results=(S.results||[]).concat([[w.word,stars]]);save();questProgress('spelled');saveResume(S.asGame||'spell',{level:S.readLevel||S.level,station:S.station,tier:S.tier,idx:S.idx,total:S.total,queue:S.queue,results:S.results});
   const stage=$('#stageWrap'),actor=$('#actor');let em=$('#stageEm');
   const fl=document.createElement('div');fl.className='flash';stage.appendChild(fl);setTimeout(()=>fl.remove(),700);
-  if(w.sight){em.src=A+'mascot/mascot_happy.webp';const bw=document.createElement('div');bw.className='bigword';bw.style.cssText='position:absolute;left:0;right:0;top:8px;text-align:center;z-index:4;font-size:54px;font-weight:700;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25)';bw.textContent=w.word==='i'?'I':w.word;stage.appendChild(bw);}
+  if(w.sight){em.src=A+'mascot/mascot_'+(VERBS.includes(w.word)?w.word:'happy')+'.webp';const bw=document.createElement('div');bw.className='bigword';bw.style.cssText='position:absolute;left:0;right:0;top:8px;text-align:center;z-index:4;font-size:54px;font-weight:700;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:0 4px 0 rgba(0,0,0,.25)';bw.textContent=w.word==='i'?'I':w.word;stage.appendChild(bw);}
   else if(ART[w.word]){const live=img(wordArt(w.word,'anim'),'em');live.id='stageEm';em.replaceWith(live);em=live;const mv={drive:'m-drive',swim:'m-swim',fly:'m-fly'}[ART[w.word]];if(mv)actor.classList.add(mv);}
   else em.classList.add('a-'+w.anim);
   stage.classList.add('alive');
@@ -1731,6 +1731,11 @@ const SIGHT=['a','i','am','the','we','had','she','has','like','have','look','at'
 const SENT_EASY=[['I','see','a','{n}'],['I','like','the','{n}'],['Look','at','the','{n}'],['We','have','a','{n}'],['Here','is','my','{n}'],['This','is','a','{n}'],['He','has','a','{n}'],['She','has','a','{n}'],['I','am','a','{n}'],['We','see','the','{n}'],['Mom','wants','a','{n}'],['Dad','likes','the','{n}']];
 const SENT_HARD=[['I','can','see','the','{n}'],['The','{n}','is','big'],['The','{n}','is','little'],['Do','you','see','the','{n}'],['I','play','with','the','{n}'],['We','all','like','the','{n}'],['They','will','have','a','{n}'],['Look','at','that','little','{n}'],['Here','is','my','big','{n}'],['Mom','and','I','see','a','{n}'],['We','went','to','see','the','{n}'],['Dad','said','look','at','the','{n}']];
 const VERBS=['run','jump','swim','eat','look','play','go','sit','read','kick','catch','hug'];
+/* "Listen and spell" uses content words (things you can do / feel / see), with at most one function word per round */
+const SPELL_CONTENT=['like','look','play','see','go','mom','dad','big','little','eat','get','went','said','have','up','down','run','jump','swim','sit','read','kick','catch','hug',
+  'hot','cold','red','blue','green','pink','yes','no','hop','clap','sing','walk','stop','help','good','bad','happy','sad','fast','slow','new','old','fun'];
+const SPELL_FUNCTION=SIGHT.filter(w=>w.length>=2&&!SPELL_CONTENT.includes(w));
+function listenSpellQueue(){const seen=store.sw||{};const byNeed=a=>shuffle(a.slice()).sort((x,y)=>(seen[x]||0)-(seen[y]||0));const q=byNeed(SPELL_CONTENT).slice(0,ROUND-1);q.splice(3+Math.floor(Math.random()*3),0,byNeed(SPELL_FUNCTION)[0]);return q;}
 const ACT_EASY=[['I','can','{v}'],['We','can','{v}'],['I','like','to','{v}'],['He','can','{v}'],['She','likes','to','{v}'],['Look','at','me','{v}']];
 const ACT_HARD=[['I','can','{v}','with','you'],['We','all','like','to','{v}'],['Mom','and','dad','can','{v}'],['Do','you','like','to','{v}'],['I','will','go','and','{v}'],['Here','we','go','to','{v}']];
 const READ_LEVEL_NAMES=['Find the word','Spell it','Build a sentence','Long sentences'];
@@ -1740,7 +1745,7 @@ const wkey=w=>'w_'+w.toLowerCase();
 function sightPool(level){const seen=store.sw||{};return shuffle(SIGHT.slice()).sort((a,b)=>(seen[a]||0)-(seen[b]||0));}
 function startRead(level){
   if(level===2){ // spell sight words with the normal spelling screen
-    STREAK.spell=0;const q=sightPool(2).filter(w=>w.length>=2).slice(0,ROUND).map(w=>({word:w,emoji:'',anim:'wiggle',sight:true}));
+    STREAK.spell=0;const q=listenSpellQueue().map(w=>({word:w,emoji:'',anim:'wiggle',sight:true}));
     S={level:1,tier:0,station:null,queue:q,idx:0,total:0,asGame:'read',readLevel:2};{const r=getResume('read',{level:2});if(r&&r.queue&&r.queue.length===ROUND){S.queue=r.queue;S.idx=r.idx;S.total=r.total;S.results=r.results||[];}}$('#spellStars').textContent=store.stars;show('spell');$('#stageWrap').innerHTML='';$('#slots').innerHTML='';$('#tiles').innerHTML='';$('#nextBtn').classList.remove('show');readyGo('#stageWrap',renderWord);return;}
   R={level,idx:0,total:0,queue:level===1?sightPool(1).slice(0,ROUND):null};{const r=getResume('read',{level});if(r&&level!==2){R.idx=r.idx;R.total=r.total;if(r.queue)R.queue=r.queue;R.usedNouns=r.usedNouns||[];}}$('#readStars').textContent=store.stars;show('read');$('#readStage').innerHTML='';$('#wslots').innerHTML='';$('#wtiles').innerHTML='';$('#nextBtn5').classList.remove('show');readyGo('#readStage',renderRead);}
 function renderRead(){
