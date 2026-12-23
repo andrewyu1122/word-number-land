@@ -354,7 +354,7 @@ body.xmas #world .hills,body.xmas #world .hills2{background:#f4f9ff}
 body.islandfull{overflow:hidden}
 .island.full{position:fixed;inset:0;height:100vh;height:100dvh;z-index:18;border-radius:0;box-shadow:none;touch-action:none;margin:0}
 .island.full .bg,.island.full .fg{inset:0 0 auto 0;height:calc(100% - var(--gb,0px));object-position:center bottom}
-.island.full .fg{z-index:200}
+.island.full .fg{z-index:1;opacity:.9}
 .island.full .hint{top:calc(10px + env(safe-area-inset-top,0px));font-size:15px;z-index:210}
 .island.full .daynight{top:calc(8px + env(safe-area-inset-top,0px));z-index:210;width:44px;height:44px;font-size:22px}
 .island.full .daynight.worldsw{right:64px}
@@ -433,7 +433,7 @@ body.islandfull{overflow:hidden}
 .stage{--mx:260px;--sx:120px;--fx:180px;position:relative;border-radius:28px;height:260px;overflow:hidden;box-shadow:0 10px 0 rgba(0,0,0,.12),inset 0 0 0 5px #fff;background:#cfeeff}
 .stage .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage .fg,.island .fg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none;z-index:2}
-.island .fg{z-index:4}
+.island .fg{z-index:1}
 .buddy{position:absolute;left:10px;bottom:8px;height:72px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.2));z-index:3;transition:transform .3s}
 .buddy.cheer{transform:scale(1.15) rotate(-6deg)}
 .actor{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:1}
@@ -1597,7 +1597,7 @@ function startIslandLife(el,st,names){
     if(sea)gy=FULL?12+((i*0.618)%1)*(seaTop()-12):20+(i*29)%80;
     else if(FULL)gy=fly?GMAX*0.4:(mem&&mem.gy<=GMAX?Math.max(4,mem.gy):4+((i*0.618)%1)*(GMAX-4));
     else gy=back?46:22;
-    const c={name,b,wrap,fly,back,x:mem?mem.x:0.06+0.88*((i*0.37)%1),gy,ty:gy,y:gy,ay:0,tx:Math.random(),dir:1,state:'walk',until:0,speed:(0.02+Math.random()*0.018)*(fly?1.5:1),cool:0,art:st.move,fav:P.foods[(name.length*7+name.charCodeAt(0))%P.foods.length]};
+    const c={name,b,wrap,fly,back,x:mem?mem.x:0.06+0.88*((i*0.37)%1),gy,ty:gy,y:gy,ay:0,tx:Math.random(),dir:1,state:'walk',until:0,speed:(0.02+Math.random()*0.018)*(fly?1.5:1)*(FULL?0.5:0.8),cool:0,art:st.move,fav:P.foods[(name.length*7+name.charCodeAt(0))%P.foods.length]};
     if(fly){c.af=0.42+0.14*((i*0.61)%1);c.ay=HS()*c.af/K;c.y=c.ay;c.art='';}
     b._c=c;b.onclick=e=>{e.stopPropagation();tapCreature(c);};return c;};
   const cs=names.map(mk);
@@ -1671,13 +1671,13 @@ function startIslandLife(el,st,names){
   ISL={st:st.id,cs,dropFood,action:id=>id==='dance'?dance():startRace(),washNearest:x=>{const c=cs.filter(c=>c.state!=='sleep'&&!c.fly).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];if(c)wash(c);}};
   const leaps=(((store.decor||{})[st.id])||[]).filter(d=>DECOR_LEAP[st.id+'_'+d.k]);
   const eggEl=el.querySelector('.egg');const eggHot=eggEl&&eggEl.dataset.stage==='3';
-  const MOVE={walk:1,tofood:2,chase:2.6,toball:2.8,lineup:3.4,race:1};
+  const MOVE=FULL?{walk:1,tofood:1.8,chase:2.2,toball:2.4,lineup:3.2,race:1}:{walk:1,tofood:2,chase:2.4,toball:2.6,lineup:3.2,race:1};const VY=FULL?8:16;
   const pickTarget=c=>{let tx,tries=0;do{tx=eggHot&&Math.random()<.4?0.5+(Math.random()-.5)*.4:0.06+Math.random()*0.88;tries++;}while(tries<8&&cs.some(o=>o!==c&&lane(o,c)&&Math.abs(o.tx-tx)<0.14));c.tx=tx;if(FULL&&!c.fly)c.ty=sea?12+Math.random()*(seaTop()-12):4+Math.random()*(GMAX-4);};
   let last=now();
   const tick=()=>{if(run!==islandRun||!el.isConnected)return;const t=now();const dt=Math.min(0.1,(t-last)/1000);last=t;
     if(FULL&&!night&&t>nextWant){nextWant=t+7000+Math.random()*6000;if(wants<2){const cand=cs.filter(c=>!c.want&&!c.fly&&['walk','idle'].includes(c.state));if(cand.length)setWant(pick(cand));}}
-    if(race){if(race.phase==='lineup'&&(race.rs.every(c=>c.state==='ready')||t-race.t0>3000)){race.phase='go';race.t1=t;const r=el.getBoundingClientRect();flyText(r.left+r.width/2-34,r.top+r.height*0.38,'Go!');sfxNamed('star',()=>synthPop(7));race.rs.forEach(c=>{c.state='race';c.tx=0.93;c.rs=0.2+Math.random()*0.12;c.ty=c.gy;setArt(c,'run');});}
-      else if(race.phase==='go'&&(t-race.t1>9000||race.rs.every(c=>c.state!=='race')))race=null;}
+    if(race){if(race.phase==='lineup'&&(race.rs.every(c=>c.state==='ready')||t-race.t0>3000)){race.phase='go';race.t1=t;const r=el.getBoundingClientRect();flyText(r.left+r.width/2-34,r.top+r.height*0.38,'Go!');sfxNamed('star',()=>synthPop(7));race.rs.forEach(c=>{c.state='race';c.tx=0.93;c.rs=0.11+Math.random()*0.07;c.ty=c.gy;setArt(c,'run');});}
+      else if(race.phase==='go'&&(t-race.t1>14000||race.rs.every(c=>c.state!=='race')))race=null;}
     if(ball&&t>ball.until)endBall(null);
     cs.forEach(c=>{
       if(c.want&&t>c.want.until)clearWant(c);
@@ -1698,8 +1698,8 @@ function startIslandLife(el,st,names){
             else if(c.state==='toball'){kick(c);}
             else if(c.state==='lineup'){c.state='ready';c.until=Infinity;c.dir=1;setArt(c,'idle');}
             else if(c.state==='race'){if(race&&!race.winner){race.winner=c;bubble(c,'🏆');cry();say([st.voice+c.name],DINO_BY[c.name][1]);const r=c.b.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/3,['🏆','⭐','✨']);}c.state='happy';c.until=t+1500;setArt(c,st.happy);}
-            else{c.state='idle';c.until=t+800+Math.random()*2600;setArt(c,'idle');if(Math.random()<.25)bubble(c,pick(['🎵','💭','✨','💤']));}
-          }else{if(!ax)c.x+=c.dir*sp*dt;if(!ay)c.gy+=Math.sign(dy)*Math.min(Math.abs(dy),(sea?10:16)*MOVE[c.state]*dt);}
+            else{c.state='idle';c.until=t+(FULL?1500+Math.random()*4000:800+Math.random()*2600);setArt(c,'idle');if(Math.random()<.25)bubble(c,pick(['🎵','💭','✨','💤']));}
+          }else{if(!ax)c.x+=c.dir*sp*dt;if(!ay)c.gy+=Math.sign(dy)*Math.min(Math.abs(dy),(sea?VY*0.7:VY)*MOVE[c.state]*dt);}
           if(leaps.length&&!c.fly&&t>(c.leapT||0))for(const d of leaps){if(Math.abs(c.x-d.x)<0.03&&(!FULL||Math.abs(c.gy-d.y*tf)<16)){c.leapT=t+2600;c.b.classList.remove('leap');void c.b.offsetWidth;c.b.classList.add('leap');if(Math.random()<.4)bubble(c,'🤸');break;}}
         }
       }
