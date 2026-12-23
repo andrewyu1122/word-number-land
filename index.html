@@ -1717,7 +1717,7 @@ function startIslandLife(el,st,names){
         else{[c,o].forEach(z=>{z.state='chat';z.until=t+1600;z.cool=t+9000;setArt(z,st.happy);});c.dir=o.x>c.x?1:-1;o.dir=-c.dir;bubble(c,pick(['❤️','😄','🎵']));setTimeout(()=>{if(run===islandRun)bubble(o,pick(['❤️','😆','⭐']));},400);}}}
       if(c.fly){c.ay=HS()*c.af/K;const want=(c.state==='tofood'||c.state==='eat'||c.state==='sleep'||c.state==='woke')?c.gy:c.ay;c.y+=(want-c.y)*Math.min(1,dt*2.2);}else c.y=c.gy;
       const bob=sea?Math.sin(t/700+c.x*9)*8:(c.fly&&c.y>c.gy+10?Math.sin(t/500+c.x*7)*7:0);const sc=scaleOf(c);
-      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(GB+c.y*K+bob)+'px';c.b.style.transform='translateX(-50%) scale('+(-c.dir*sc)+','+sc+')';
+      c.b.style.left=(c.x*100)+'%';c.b.style.bottom=(GB+c.y*K+bob)+'px';c.b.style.transform='translateX(-50%) scale('+(c.dir*sc)+','+sc+')';   /* every creature is drawn facing right */
       c.b.style.zIndex=FULL?(c.fly?150:sea?3:3+Math.round(GMAX-c.gy)):(c.back?2:3);
       if(c.want){c.want.el.style.left=(c.x*100)+'%';c.want.el.style.bottom=(GB+c.y*K+bob+hpx(c)+6)+'px';}
       if(c.fly&&c.state==='idle'&&c.until>t+900)c.until=t+900;
