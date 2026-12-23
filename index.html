@@ -1639,7 +1639,7 @@ function startIslandLife(el,st,names){
   el.onpointermove=e=>{if(!FULL||!pdown||night||islandTool!=='brush')return;const dd=Math.hypot(e.clientX-lastP[0],e.clientY-lastP[1]);lastP=[e.clientX,e.clientY];const t=document.elementFromPoint(e.clientX,e.clientY);const b=t&&t.closest&&t.closest('.dino.ai');if(b&&b._c)brushTick(b._c,dd);};
   /* food */
   let foods=[],messes=[];
-  const freeFor=c=>!c.food&&['walk','idle','look','chat'].includes(c.state);
+  const freeFor=c=>!c.food&&['walk','idle','look','chat'].includes(c.state);   /* never 'ready' / 'lineup' / 'race' */
   const give=(c,f)=>{f.by=c;c.food=f;c.state='tofood';c.tx=f.x;c.ty=FULL?f.y:c.gy;if(c.fly&&FULL)c.gy=f.y;setArt(c,st.move);};
   const assign=f=>{let best=null,bd=1e9;cs.forEach(c=>{if(!freeFor(c))return;const dist=Math.hypot((c.x-f.x)*W(),c.fly?0:(c.gy-f.y)*K)-((c.want&&c.want.k===f.k)?1e4:0);if(dist<bd){bd=dist;best=c;}});if(best)give(best,f);};
   const dropFood=(k,x,y)=>{if(night)return null;x=Math.max(0.04,Math.min(0.96,x));y=FULL?Math.max(4,Math.min(ymax(),y)):24;
@@ -1676,7 +1676,11 @@ function startIslandLife(el,st,names){
   let last=now();
   const tick=()=>{if(run!==islandRun||!el.isConnected)return;const t=now();const dt=Math.min(0.1,(t-last)/1000);last=t;
     if(FULL&&!night&&t>nextWant){nextWant=t+7000+Math.random()*6000;if(wants<2){const cand=cs.filter(c=>!c.want&&!c.fly&&['walk','idle'].includes(c.state));if(cand.length)setWant(pick(cand));}}
-    if(race){if(race.phase==='lineup'&&(race.rs.every(c=>c.state==='ready')||t-race.t0>3000)){race.phase='go';race.t1=t;const r=el.getBoundingClientRect();flyText(r.left+r.width/2-34,r.top+r.height*0.38,'Go!');sfxNamed('star',()=>synthPop(7));race.rs.forEach(c=>{c.state='race';c.tx=0.93;c.rs=0.11+Math.random()*0.07;c.ty=c.gy;setArt(c,'run');});}
+    if(race){const mid=()=>{const r=el.getBoundingClientRect();return [r.left+r.width/2,r.top+r.height*0.38];};
+      if(race.phase==='lineup'){
+        if(t-race.t0>9000)race.rs.forEach(c=>{if(c.state==='lineup'){c.x=c.tx;c.gy=c.ty;c.state='ready';c.until=Infinity;c.dir=1;setArt(c,'idle');}});   /* stragglers are put on the line */
+        if(race.rs.every(c=>c.state==='ready')){race.phase='set';race.t1=t;const m=mid();flyText(m[0]-60,m[1],'Ready…');sfxNamed('tap',()=>synthPop(2));}}
+      else if(race.phase==='set'&&t-race.t1>1100){race.phase='go';race.t1=t;const m=mid();flyText(m[0]-34,m[1],'Go!');sfxNamed('star',()=>synthPop(7));race.rs.forEach(c=>{c.state='race';c.tx=0.93;c.rs=0.11+Math.random()*0.07;c.ty=c.gy;setArt(c,'run');});}
       else if(race.phase==='go'&&(t-race.t1>14000||race.rs.every(c=>c.state!=='race')))race=null;}
     if(ball&&t>ball.until)endBall(null);
     cs.forEach(c=>{
@@ -1691,7 +1695,7 @@ function startIslandLife(el,st,names){
         if(c.state==='toball'){if(!ball){c.state='idle';c.until=t+500;setArt(c,'idle');go=false;}else{c.tx=ball.x;c.ty=FULL?ball.y:c.gy;}}
         if(c.state==='tofood'&&(!c.food||!c.food.el.isConnected)){c.food=null;c.state='idle';c.until=t+400;setArt(c,'idle');go=false;}
         if((c.state==='race'||c.state==='lineup')&&!race){c.state='idle';c.until=t+300;setArt(c,'idle');go=false;}
-        if(go){const sp=c.state==='race'?c.rs:c.speed*MOVE[c.state];const dx=c.tx-c.x;const dy=c.fly?0:(c.ty-c.gy);if(Math.abs(dx)>0.004)c.dir=dx>=0?1:-1;const ax=Math.abs(dx)<0.012,ay=Math.abs(dy)<1.5;
+        if(go){const sp=c.state==='race'?c.rs:c.state==='lineup'?0.26:c.speed*MOVE[c.state];const dx=c.tx-c.x;const dy=c.fly?0:(c.ty-c.gy);if(Math.abs(dx)>0.004)c.dir=dx>=0?1:-1;const ax=Math.abs(dx)<0.012,ay=Math.abs(dy)<1.5;
           if(ax&&ay){
             if(c.state==='tofood'){if(!(c.fly&&c.y>c.gy+12))eat(c,t);}
             else if(c.state==='chase'){c.state='happy';c.until=t+1200;setArt(c,st.happy);bubble(c,pick(['😆','🎉','❤️']));}
@@ -1699,7 +1703,7 @@ function startIslandLife(el,st,names){
             else if(c.state==='lineup'){c.state='ready';c.until=Infinity;c.dir=1;setArt(c,'idle');}
             else if(c.state==='race'){if(race&&!race.winner){race.winner=c;bubble(c,'🏆');cry();say([st.voice+c.name],DINO_BY[c.name][1]);const r=c.b.getBoundingClientRect();burstAt(r.left+r.width/2,r.top+r.height/3,['🏆','⭐','✨']);}c.state='happy';c.until=t+1500;setArt(c,st.happy);}
             else{c.state='idle';c.until=t+(FULL?1500+Math.random()*4000:800+Math.random()*2600);setArt(c,'idle');if(Math.random()<.25)bubble(c,pick(['🎵','💭','✨','💤']));}
-          }else{if(!ax)c.x+=c.dir*sp*dt;if(!ay)c.gy+=Math.sign(dy)*Math.min(Math.abs(dy),(sea?VY*0.7:VY)*MOVE[c.state]*dt);}
+          }else{if(!ax)c.x+=c.dir*sp*dt;if(!ay)c.gy+=Math.sign(dy)*Math.min(Math.abs(dy),(c.state==='lineup'?44:(sea?VY*0.7:VY)*MOVE[c.state])*dt);}
           if(leaps.length&&!c.fly&&t>(c.leapT||0))for(const d of leaps){if(Math.abs(c.x-d.x)<0.03&&(!FULL||Math.abs(c.gy-d.y*tf)<16)){c.leapT=t+2600;c.b.classList.remove('leap');void c.b.offsetWidth;c.b.classList.add('leap');if(Math.random()<.4)bubble(c,'🤸');break;}}
         }
       }
