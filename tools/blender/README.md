@@ -45,6 +45,8 @@ python tools/blender/sheet_words.py <preview dir> out.png dad,gym       # contac
 ```
 # one horse: idle + walk / happy / eat / sleep / run with ONE camera (use an ABSOLUTE out dir — a relative one lands in C:\)
 "$BL" -b --python tools/blender/render_char.py -- chestnut horse full "$PWD/incoming/horse"       # or: preview (8 frames per action, 256px)
+# only the play-mode extras (idle + drink / groom / roll), same camera and look as the shipped horses (or: extraprev)
+"$BL" -b --python tools/blender/render_char.py -- chestnut horse extra "$PWD/incoming/horse" matte
 # the barn door "egg": barn_s0..s3 + barn_hatch_001..024
 "$BL" -b --python tools/blender/render_barn.py -- "$PWD/incoming/horse"
 # scenes: ranch, ranch_2, ranch_3 and their _night versions, bg + fg
@@ -52,6 +54,10 @@ python tools/blender/sheet_words.py <preview dir> out.png dad,gym       # contac
 python tools/convert_assets.py dino ./incoming/horse
 ```
 
+- The shipped horses are the look-dev renders: always pass `matte`. `incoming/horse` holds that set (all states of a horse must be converted together);
+  the older pre-look-dev PNGs are in `incoming/horse_pre_lookdev` — do not convert those.
+- `drink` (puddle, swallow shape keys on the neck, dripping lips), `groom`, `roll` (shaking dry): `EXTRA` in `tail2.py`. They never take part in the camera fit,
+  and the `REPORT` line shows how far they leave the older sprite box (must be ≤ 0, otherwise the sprite changes size in the game).
 - `builders_horse.py` — ONE parametric `horse()` (body blob, neck pivot, head + jaw, 4 leg pivots, tail pivot) and the 16 variants as parameter sets
   (colours, proportions, mane / tail style, coat pattern painted per polygon, wings, horn, ankle feathers), the horse actions
   (`HORSE_ACTS`: walk, happy = rear up and neigh, eat, sleep = lying down, run = gallop; pegasus flies) and the barn (`b_barn`, `barn_hatch`).

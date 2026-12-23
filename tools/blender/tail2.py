@@ -44,6 +44,8 @@ def fit_camera(bounds, feet=0.2, top_margin=0.05, side_margin=0.04):
     return S, v.y
 
 OLD = ["walk", "happy"] if KIND == "horse" else ["drive", "honk"] if KIND == "car" else ["drive", "toot"] if KIND == "train" else (["walk", "roar"] if IS_DINO else ["swim", "happy"]); NEW = ["eat", "sleep", "run"]
+EXTRA = ["drink", "groom", "roll"] if KIND == "horse" else []        # play-mode extras: rendered with the camera of OLD + NEW, never part of the fit
+if EXTRA: horse_fx(H)
 FR = range(1, NFRAMES+1)
 SNAP_REST = {o.name: (tuple(o.location), tuple(o.rotation_euler), tuple(o.scale)) for o in bpy.data.objects}
 def restore():
@@ -58,7 +60,7 @@ def lift_fix():
     """raise ROOT on any frame where something would dip below the idle foot line (screen space)"""
     mx = 0.0
     for f in range(1, NFRAMES+2):
-        scene.frame_set(f); d = FOOT - sbox(vis_meshes())[2]
+        scene.frame_set(f); d = FOOT - sbox([o for o in vis_meshes() if not o.name.startswith("FX")])[2]
         if d > 0.002:
             ROOT.location.z += d / UP[2] + 0.002; ROOT.keyframe_insert("location", frame=f); mx = max(mx, d)
     return mx
@@ -66,7 +68,7 @@ def const_fix():
     """shift the whole action up if it dips below the idle foot line"""
     d = 0.0
     for f in range(1, NFRAMES+1):
-        scene.frame_set(f); d = max(d, FOOT - sbox(vis_meshes())[2])
+        scene.frame_set(f); d = max(d, FOOT - sbox([o for o in vis_meshes() if not o.name.startswith("FX")])[2])
     if d > 0.02:
         for f in range(1, NFRAMES+2):
             scene.frame_set(f); ROOT.location.z += d / UP[2]; ROOT.keyframe_insert("location", frame=f)
@@ -103,9 +105,14 @@ for a in ACTIONS:
     if a in NEW:
         b = AB[a]; rep[a] = dict(bottom=round((old[2] - b[2]) / ho, 3), top=round((b[3] - old[3]) / ho, 3), left=round((old[0] - b[0]) / wo, 3), right=round((b[1] - old[1]) / wo, 3),
                                  below_foot=round(FOOT - b[2], 3), fix=round(FX[a], 3))
+if MODE != "idlecheck":
+    ALLB = allb
+    for a in EXTRA:                                    # how far each extra leaves the box of the older actions (positive = sprite box grows)
+        fx = apply(a); b = abox(a); rep[a] = dict(bottom=round((allb[2] - b[2]) / ho, 3), top=round((b[3] - allb[3]) / ho, 3), left=round((allb[0] - b[0]) / wo, 3), right=round((b[1] - allb[1]) / wo, 3), fix=round(fx, 3))
+    apply(None)
 print("REPORT", _json.dumps(rep), flush=True)
 if MODE != "check":
-    PREV = MODE == "preview"
+    PREV = MODE in ("preview", "extraprev")
     world=bpy.data.worlds.get("World") or bpy.data.worlds.new("World"); scene.world=world; world.use_nodes=True
     bg=world.node_tree.nodes.get("Background"); bg.inputs[0].default_value=(0.8,0.8,0.85,1); bg.inputs[1].default_value=0.5
     scene.render.engine='BLENDER_EEVEE'; scene.render.resolution_x=scene.render.resolution_y=(256 if PREV else 512); scene.render.resolution_percentage=100
@@ -117,15 +124,15 @@ if MODE != "check":
     if globals().get('LOOKDEV'):       # toy look-dev: lights, sky, materials, bevels, AO - the camera stays as fitted above
         import sys as _sys; _sys.path.insert(0, PIPE); import lookdev as _ld; _ld.apply(scene, LOOKDEV, cam)
     if PREV:
-        for a in (ACTIONS if KIND in ("horse", "car", "train") else NEW):
+        for a in (EXTRA if MODE == "extraprev" else ACTIONS + EXTRA if KIND in ("horse", "car", "train") else NEW):
             apply(a)
             for f in (1, 4, 7, 10, 13, 16, 19, 22):
                 scene.frame_set(f); scene.render.filepath=f"{OUTDIR}/{PREFIX}_{a}_{f:03d}.png"; bpy.ops.render.render(write_still=True)
     else:
         apply(None)
         scene.render.filepath=f"{OUTDIR}/{PREFIX}_idle.png"; bpy.ops.render.render(write_still=True)
-        if MODE == "full":
-            for a in ACTIONS:
+        if MODE in ("full", "extra"):                  # extra = idle + only the play-mode extras
+            for a in (EXTRA if MODE == "extra" else ACTIONS + EXTRA):
                 apply(a); scene.frame_start, scene.frame_end = 1, NFRAMES
                 scene.render.filepath=f"{OUTDIR}/{PREFIX}_{a}_###"; bpy.ops.render.render(animation=True)
             apply(None)

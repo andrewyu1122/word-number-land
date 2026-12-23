@@ -106,7 +106,7 @@ def horse(coat, mane, belly=None, muzzle=None, hoof=HOOF, legz=0.85, legr=0.125,
     elif tail == "tuft":                                                 # thin tail + tuft (zebra, donkey)
         Cy(0.05, 0.66, tpt((0.12, -0.28)), coat, (rad(22), 0, 0), tp, 10, name="Tail")
         S(0.14, tpt((0.25, -0.66)), (0.9, 0.9, 1.5), tcols[0], tp, name="Tail")
-    h = {"head": hp, "jaw": jp, "legs": legs, "neck": npv, "tail": tp, "rear": rear, "legamp": legamp, "legz": legz, "wings": []}
+    h = {"head": hp, "jaw": jp, "legs": legs, "neck": npv, "tail": tp, "rear": rear, "legamp": legamp, "legz": legz, "wings": [], "necko": neck, "nb": nb, "ax": ax, "back": back, "nl": nl, "nr": nr, "hpos": hpos, "bz": bz}
     # ---- extras
     if feather:                                                          # long hair around the ankles (clydesdale)
         for l in legs:
@@ -281,7 +281,121 @@ def h_run(h):         # gallop in place (pegasus: flying, legs tucked, big wing 
             _rot(h["neck"], f, dx=rad(16) + rad(6) * math.sin(w + 1.4)); _rot(h["head"], f, dx=rad(-9) + rad(-4) * math.sin(w + 1.4))
             _rot(h["tail"], f, dx=rad(58) + rad(12) * math.sin(2 * w), dz=rad(8) * math.sin(w))
             _wings(h, f, 0.0)
-HORSE_ACTS = dict(walk=h_walk, happy=h_happy, eat=h_eat, sleep=h_sleep, run=h_run)
+# ---- play-mode extras (drink / groom / roll): water props + gulp shape keys, built once after the rig, hidden in every other action
+HFX = {}
+def horse_fx(h):
+    g = globals(); g['FWD'] = np.cross(RIGHT, UP)
+    wm = mat((0.36, 0.7, 1.0), 0.3); wm.name = "glass"                     # lookdev.py renders "glass" as gloss
+    def fx(o): o.parent = None; o.matrix_parent_inverse = Matrix(); o.data.materials[0] = wm; o.hide_render = o.hide_viewport = True; return o
+    HFX['drops'] = [fx(S(0.05 + 0.014 * (k % 3), (0, 0, 0), (1, 1, 1.25), "glass", None, name="FXDrop", seg=16, ring=10)) for k in range(22)]
+    HFX['pool'] = fx(S(1.0, (0, 0, 0), (0.36, 0.36, 0.02), "glass", None, name="FXPool", seg=40, ring=12))
+    HFX['rings'] = [fx(To(1.0, 0.05, (0, 0, 0), "glass", parent=None, name="FXRing")) for k in range(2)]
+    rm = mat((0.86, 0.95, 1.0), 0.3)
+    for r in HFX['rings']: r.data.materials[0] = rm
+    # lips = front end of the lower jaw, in head space
+    w = world_pts([o for o in descendants(h["jaw"]) if o.type == 'MESH']); q = w[w[:, 1] < w[:, 1].min() + 0.06].mean(axis=0)
+    h["lip"] = h["head"].matrix_world.inverted() @ Vector(q)
+    # travelling swallow: 6 bulges along the throat side of the neck
+    n = h["necko"]; n.shape_key_add(name="Basis"); HFX['gulp'] = []
+    for k in range(6):
+        t0 = 0.2 + 0.14 * k; key = n.shape_key_add(name=f"Gulp{k}"); key.value = 0; HFX['gulp'].append((t0, key))
+        for i, v in enumerate(n.data.vertices):
+            d = v.co - h["nb"]; al = d.dot(h["ax"]); r = d - h["ax"] * al
+            if r.length < 1e-5: continue
+            u = min(1.0, max(0.0, 0.7 - 0.6 * r.normalized().dot(h["back"]))); w_ = math.exp(-((al / h["nl"] - t0) / 0.1) ** 2) * u
+            key.data[i].co = v.co + r.normalized() * 0.62 * h["nr"][1] * w_
+    def back_to_rest():
+        for o in [HFX['pool']] + HFX['drops'] + HFX['rings']: o.hide_render = o.hide_viewport = True
+        sk = n.data.shape_keys
+        if sk.animation_data: sk.animation_data_clear()
+        for _, key in HFX['gulp']: key.value = 0
+    g['EXTRA_RESTORE'] = back_to_rest
+def _show(o, on, f):
+    o.hide_render = o.hide_viewport = not on; o.keyframe_insert("hide_render", frame=f); o.keyframe_insert("hide_viewport", frame=f)
+def _inbox(p, m):
+    """slide a world point in the screen plane so it stays inside the box of the older actions (the sprite must not change size)"""
+    x0, x1, y0, y1 = ALLB; v = np.array(p); x = float(v @ RIGHT); y = float(v @ UP); y0 = max(y0, FOOT)
+    return Vector(v + RIGHT * (min(max(x, x0 + m), x1 - m) - x) + UP * (min(max(y, y0 + m), y1 - m) - y))
+def _drop(o, f0, life, path, r):
+    _show(o, False, 1); _show(o, True, f0); _show(o, False, f0 + life)
+    for i in range(life + 1):
+        u = i / life; o.location = _inbox(path(u), r); kf(o, "location", f0 + i)
+        k = min(1.0, 0.5 + 2 * u) * (1.0 if u < 0.7 else 1.0 - 1.6 * (u - 0.7)); o.scale = (k, k, 1.25 * k); kf(o, "scale", f0 + i)
+def _sway(h, f, roll, yaw=0.0, pitch=0.0):
+    """tilt the body sideways about the hips; legs stay upright and the hooves stay planted"""
+    c = Vector((0, 0, sum(l.z for l in LREST) / len(LREST))); R = Euler((pitch, roll, yaw), 'XYZ').to_matrix(); loc = c - R @ c
+    _root(f, tuple(loc), (pitch, roll, yaw))
+    for i, l in enumerate(LEGS):
+        L = LREST[i]; l.rotation_euler = (-pitch, -roll, 0); l.scale = (1, 1, max(0.7, min(1.15, (loc + R @ L).z / L.z))); kf(l, "rotation_euler", f); kf(l, "scale", f)
+def h_drink(h):       # muzzle down to the water, three gulps run down the throat, head up with dripping lips
+    nk = h["neck"]; hp = h["head"]; piv = Vector((0, max(l.y for l in LREST), sum(l.z for l in LREST) / len(LREST)))
+    n0 = SNAP_REST[nk.name][1]; h0 = SNAP_REST[hp.name][1]
+    def pose(d, bob=0.0, f=None):
+        set_body(rad(5) * d, piv, f=f)
+        nk.rotation_euler = (n0[0] + rad(84) * d, n0[1], n0[2]); hp.rotation_euler = (h0[0] + rad(8) * d + bob, h0[1], h0[2])
+        if f: kf(nk, "rotation_euler", f); kf(hp, "rotation_euler", f)
+    s = solve(pose, FOOT + 0.15)
+    D = [(1, 0), (6, 1), (16, 1), (21, 0.06), (25, 0)]
+    pose(s); bpy.context.view_layer.update(); w = world_pts(HEADOBJS); q = w[(w @ UP).argmin()]          # muzzle tip in the water
+    q = q + UP * (FOOT + 0.17 - float(q @ UP)); x1 = ALLB[1]; R0 = min(0.38, max(0.24, x1 - 0.03 - float(q @ RIGHT)))
+    pool = HFX['pool']; pool.location = Vector(q); kf(pool, "location", 1); _show(pool, False, 1); _show(pool, True, 3); _show(pool, False, 23)
+    for f in range(3, 24):
+        k = max(0.02, crv(f, [(2, 0.05), (6, 1), (18, 1), (23, 0.05)])); pool.scale = (R0 * k, R0 * k, 0.02); kf(pool, "scale", f)
+    for i, r in enumerate(HFX['rings']):
+        _show(r, False, 1); r.location = Vector(q) + Vector((0, 0, 0.02)); kf(r, "location", 1)
+        for f0 in ((6, 12) if i == 0 else (9, 15)):
+            _show(r, True, f0); _show(r, False, f0 + 5)
+            for j in range(6): k = R0 * (0.3 + 0.13 * j); r.scale = (k, k, k * 0.5); kf(r, "scale", f0 + j)
+    for f in range(1, N + 2):
+        e = crv(f, [(1, 0), (6, 0), (7, 1), (16, 1), (18, 0), (25, 0)])
+        pose(s * crv(f, D), rad(-3.5) * e * (1 - math.cos(TAU * (f - 6) / 3.5)) / 2, f)
+        _rot(h["jaw"], f, dx=rad(9) * e * (1 - math.cos(TAU * (f - 6) / 3.5)) / 2 + rad(7) * crv(f, [(1, 0), (17, 0), (19, 1), (22, 1), (25, 0)]))
+        _rot(h["tail"], f, dz=rad(14) * math.sin(TAU * (f - 1) / N))
+        for t0, key in HFX['gulp']:                                        # swallows start at the jaw and travel towards the chest
+            v = sum((0.6 if g0 == 18 else 1.0) * math.exp(-((1.0 - 0.95 * (f - g0) / 5.5 - t0) / 0.13) ** 2) for g0 in (6.5, 10, 13.5, 18) if -1 <= f - g0 <= 7)
+            key.value = min(1.0, v) if 6 <= f <= 24 else 0.0; key.keyframe_insert("value", frame=f)
+    for o, f0, sx, life in zip(HFX['drops'], (16, 17, 18, 19, 20, 21), (0.06, -0.08, 0.02, -0.05, 0.08, 0.0), (5, 5, 6, 5, 4, 3)):
+        scene.frame_set(f0); p0 = np.array(hp.matrix_world @ (h["lip"] + Vector((sx, -0.02, -0.03)))); z1 = max(0.0, float(p0 @ UP) - FOOT - 0.08)
+        _drop(o, f0, life, lambda u, p0=p0, z1=z1, life=life: p0 - UP * min(z1, 1.5 * (u * life / 6) ** 2 + 0.05 * u), 0.07)
+def h_groom(h):       # being brushed: eyes closed in bliss, nose up, slow tail, gentle sway
+    set_eyes(False)
+    for f in range(1, N + 2):
+        w = TAU * (f - 1) / N; b = (1 - math.cos(w)) / 2
+        _sway(h, f, rad(3.2) * math.sin(w), rad(1.5) * math.sin(w))
+        _rot(h["neck"], f, dx=rad(-5) - rad(2.5) * b, dy=rad(-3.5) * math.sin(w - 0.5)); _rot(h["head"], f, dx=rad(-11) - rad(4) * b, dy=rad(7) * math.sin(w - 0.9))
+        _rot(h["tail"], f, dx=rad(6) + rad(3) * math.sin(2 * w), dz=rad(24) * math.sin(w - 0.6)); _rot(h["jaw"], f, dx=rad(4) + rad(3) * b)
+        _wings(h, f, rad(4) * math.sin(w))
+def h_roll(h):        # after the bath: shake the whole body dry, mane and tail flying, one last shiver
+    ENV = [(1, 0), (4, 1), (13, 1), (17, 0.12), (19, 0.12), (20.5, 0.5), (22, 0.4), (25, 0)]
+    def beat(f): return TAU * (f - 1) / 4.8 if f <= 18 else TAU * (17 / 4.8 + (f - 18) / 3.0)            # the last shiver is quicker
+    fly = [(o, Vector(SNAP_REST[o.name][0]), Euler(SNAP_REST[o.name][1]), SNAP_REST[o.name][2]) for o in bpy.data.objects if o.name.split('.')[0] in ("Mane", "Forelock")]
+    for e in EYES + LIDOBJ:                                               # eyes squeezed shut while shaking
+        lid = e in LIDOBJ
+        for f, shut in ((1, False), (3, True), (18, False)): _show(e, shut if lid else not shut, f)
+    for f in range(1, N + 2):
+        a = crv(f, ENV); w = beat(f)
+        _sway(h, f, rad(9) * a * math.sin(w), rad(5) * a * math.sin(w - 0.6), rad(2) * a)
+        _rot(h["neck"], f, dx=rad(9) * a, dy=rad(-15) * a * math.sin(w - 0.7), dz=rad(6) * a * math.sin(w - 0.7))
+        _rot(h["head"], f, dx=rad(-3) * a, dy=rad(-20) * a * math.sin(w - 1.2)); _rot(h["jaw"], f, dx=rad(9) * a)
+        _wings(h, f, rad(16) * a + rad(14) * a * math.sin(2 * w))
+        for i, (o, l0, r0, s0) in enumerate(fly):
+            fore = o.name.startswith("Forelock"); ax = Vector((0, 1, 0)) if fore else h["ax"]; pv = h["hpos"] if fore else h["nb"]
+            ang = rad(26 if fore else 40) * a * math.sin(w - 1.9 - 0.12 * (i % 5)); R = Matrix.Rotation(ang, 3, ax)
+            v = l0 - pv; al = ax * v.dot(ax); k = 1 + (0.06 if fore else 0.26) * a * (0.6 + 0.4 * abs(math.sin(w - 1.9)))
+            o.location = pv + al + (R @ (v - al)) * k; o.rotation_euler = (R @ r0.to_matrix()).to_euler('XYZ', r0); g_ = 1 + 0.16 * a; o.scale = (s0[0], s0[1] * g_, s0[2] * g_)
+            kf(o, "location", f); kf(o, "rotation_euler", f); kf(o, "scale", f)
+    tm = [o for o in descendants(h["tail"]) if o.type == 'MESH']
+    for T in (1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4):                          # the widest tail swing that stays inside the old sprite box
+        x = 1e9
+        for f in range(1, N + 2):
+            a = crv(f, ENV) * T; w = beat(f); _rot(h["tail"], f, dx=rad(44) * a + rad(8) * a * math.sin(2 * w), dz=rad(34) * a * math.sin(w - 1.4))
+        for f in range(3, 17): scene.frame_set(f); x = min(x, sbox(tm)[0])
+        if x >= ALLB[0]: break
+    rr = random.Random(11); c = np.array((0, -0.15, h["bz"] + 0.15))
+    for k, o in enumerate(HFX['drops']):                                   # water flies off in every direction
+        an = rad(-25 + 230 * ((k * 0.618) % 1.0)); d = RIGHT * math.cos(an) + UP * math.sin(an); f0 = 3 + (k * 5) % 12; life = 6 + k % 3; sp = rr.uniform(0.75, 1.25); dz = rr.uniform(-0.2, 1.0)
+        _drop(o, f0, life, lambda u, d=d, sp=sp, dz=dz: c + d * (0.6 + sp * u) + FWD * dz - UP * 0.75 * u * u, 0.08)
+HORSE_ACTS = dict(walk=h_walk, happy=h_happy, eat=h_eat, sleep=h_sleep, run=h_run, drink=h_drink, groom=h_groom, roll=h_roll)
 
 # ------------------------------------------------------------------ the barn door (the horses' "egg"): barn_s0..s3 + barn_hatch
 def b_barn():
