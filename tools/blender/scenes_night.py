@@ -497,6 +497,95 @@ if XMAS:
     for k in range(12): a = k*1.7; S(0.16, (-6.5 + 1.1*math.cos(a), 10 - 0.6*abs(math.sin(a)), 2.0 + 0.9*math.sin(a*0.7)), (1,1,1), mat(cols[k % 5], 0.4, 0.8))
     Fp = None
     bpy.ops.mesh.primitive_cone_add(vertices=5, radius1=0.45, depth=0.1, location=(-6.5, 10, 3.75), rotation=(rad(90), 0, 0)); st = bpy.context.active_object; st.data.materials.append(mat((1, 0.8, 0.1), 0.4, 1.0))
+elif BASE == "stable_in":   # inside of a stall, SQUARE 1500x1500: background of the "Stable close-up" (index.html #stable)
+    # the game crops it: phone portrait shows px x 400..1100 (full height), tablet landscape shows px y 458..1500 (full width).
+    # the horse covers about x 440..1060, y 590..1370 -> keep that empty; the toolbar covers the bottom 20% -> straw only
+    scene.render.resolution_x = scene.render.resolution_y = 1500
+    cd.lens = 36; cam.location = (0, -10, 2.4); cam.rotation_euler = (rad(90), 0, 0); cd.shift_y = -110/1500   # horizon at px y 640; back wall (y = 0): 150 px per unit
+    def W(px, py): return (px - 750)/150.0, 2.4 + (640 - py)/150.0
+    bg = world.node_tree.nodes.get("Background"); bg.inputs[0].default_value = (1.0, 0.93, 0.84, 1); bg.inputs[1].default_value = 0.62
+    sun.energy = 2.3; sun.color = (1.0, 0.95, 0.86); so.rotation_euler = (rad(48), 0, rad(-32))
+    wood = [mat(c) for c in ((0.60, 0.33, 0.15), (0.64, 0.36, 0.17), (0.57, 0.31, 0.14), (0.62, 0.345, 0.155))]
+    side = [mat(c) for c in ((0.52, 0.28, 0.12), (0.55, 0.30, 0.13))]
+    beam = mat((0.40, 0.21, 0.09)); trim = mat((0.92, 0.80, 0.62)); iron = mat((0.42, 0.44, 0.52), 0.4)
+    leather = mat((0.36, 0.13, 0.06)); brass = mat((0.95, 0.68, 0.2), 0.35); red = mat((0.82, 0.14, 0.1))
+    wx0, wz1 = W(425, 375); wx1, wz0 = W(685, 645); wcx = (wx0 + wx1)/2; wcz = (wz0 + wz1)/2; ww = wx1 - wx0; wh_ = wz1 - wz0   # window opening
+    pw = 0.72
+    for k in range(-7, 8):                                      # back wall: vertical planks, cut open at the window
+        x0, x1 = k*pw - pw/2 + 0.012, k*pw + pw/2 - 0.012; m = wood[(k*3) % 4]
+        cuts = [x0] + [c for c in (wx0, wx1) if x0 < c < x1] + [x1]
+        for a, b in zip(cuts, cuts[1:]):
+            c = (a + b)/2
+            for z0, z1 in ([(-0.1, wz0), (wz1, 7.6)] if wx0 < c < wx1 else [(-0.1, 7.6)]): B((c, 0.1, (z0 + z1)/2), (b - a, 0.2, z1 - z0), m)
+    B((0, 0.24, 1.0), (12, 0.04, 2.2), beam); B((0, 0.24, 6.3), (12, 0.04, 2.6), beam)                              # dark gaps between the planks
+    for sx in (-1, 1): B((wcx + sx*(ww/2 + 5), 0.24, 3.2), (10, 0.04, 3.8), beam)
+    B((wcx, 0.24, wz1 + 0.75), (ww + 0.4, 0.04, 1.5), beam); B((wcx, 0.24, wz0 - 0.4), (ww + 0.4, 0.04, 0.8), beam)
+    for sx in (-1, 1):                                          # side partitions: horizontal boards + corner posts
+        for k in range(11): B((sx*4.75, -4.0, 0.33 + k*0.68), (0.2, 8.4, 0.655), side[k % 2]).visible_shadow = False   # no shadow: the sun must reach the hay corner
+        B((sx*4.55, -0.16, 3.6), (0.42, 0.42, 7.6), beam)
+    B((0, -0.2, 6.35), (9.6, 0.45, 0.5), beam); B((0, -0.05, 0.22), (9.6, 0.2, 0.44), beam)                          # ceiling beam, skirting board
+    # window: blue sky, one cloud, green hill
+    plane((wcx - 2, 9, 3), 30, 16, grad_mat((0.66, 0.87, 1.0), (0.32, 0.66, 1.0), 1.5, 5.5), (rad(90), 0, 0))
+    S(5, (wcx - 4.4, 8, -2.95), (1.6, 0.2, 1), mat((0.46, 0.78, 0.33), 0.8, 0.25)); cloud(wcx - 1.0, 6, 3.95, 0.42, mat((1, 1, 1), 0.9, 0.35))
+    for sx in (-1, 1): B((wcx + sx*(ww/2 + 0.08), -0.06, wcz), (0.2, 0.26, wh_ + 0.36), trim)
+    B((wcx, -0.06, wz1 + 0.08), (ww + 0.36, 0.26, 0.2), trim); B((wcx, -0.12, wz0 - 0.08), (ww + 0.56, 0.42, 0.2), trim)
+    B((wcx, 0.02, wcz), (0.09, 0.1, wh_), trim); B((wcx, 0.02, wcz), (ww, 0.1, 0.09), trim)
+    def tube(pts, r, m, cyc=False):
+        cu = bpy.data.curves.new("tube", 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 5; cu.resolution_u = 10; cu.use_fill_caps = True
+        sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1); sp.use_cyclic_u = cyc
+        for bp, p in zip(sp.bezier_points, pts): bp.co = p; bp.handle_left_type = bp.handle_right_type = 'AUTO'
+        o = bpy.data.objects.new("tube", cu); scene.collection.objects.link(o); cu.materials.append(m); return o
+    def peg(x, z): Cy(0.17, 0.08, (x, -0.04, z), beam, (rad(90), 0, 0)); Cy(0.07, 0.42, (x, -0.22, z), trim, (rad(90), 0, 0)); S(0.1, (x, -0.43, z), (1, 1, 1), trim)
+    def shoe(px, py, R):                                       # horseshoe, open end up (keeps the luck in)
+        x, z = W(px, py); pts = [(x + R*math.sin(rad(a))*(1.0 if abs(a) < 100 else 0.93), -0.1, z - R*1.12*math.cos(rad(a))) for a in range(-145, 146, 29)]
+        o = tube(pts, 0.105*R/0.45, iron); o.scale = (1, 0.7, 1)
+        for a in (-105, -65, -28, 28, 65, 105): S(0.034*R/0.45, (x + R*math.sin(rad(a)), -0.145, z - R*1.12*math.cos(rad(a))), (1, 0.6, 1), beam)
+    shoe(1000, 455, 0.42); shoe(1300, 640, 0.40)
+    def bridle(px, py, s=1.0):                                 # halter with reins on a peg
+        x, z = W(px, py); y = -0.24; P3 = lambda dx, dz, dy=0.0: (x + dx*s, y + dy, z + dz*s)
+        peg(x, z)
+        tube([P3(0, 0.1), P3(0.24, -0.12), P3(0.31, -0.6), P3(0.23, -1.05), P3(0, -1.17), P3(-0.23, -1.05), P3(-0.31, -0.6), P3(-0.24, -0.12)], 0.05*s, leather, True)
+        tube([P3(-0.29, -0.4), P3(0, -0.47, -0.06), P3(0.29, -0.4)], 0.048*s, red); tube([P3(-0.27, -0.88), P3(0, -0.95, -0.07), P3(0.27, -0.88)], 0.048*s, leather)
+        for sx in (-1, 1):
+            To(0.1*s, 0.028*s, P3(sx*0.28, -0.9, -0.03), brass, (rad(90), 0, 0)); S(0.06*s, P3(sx*0.3, -0.4, -0.04), (1, 0.7, 1), brass)
+        tube([P3(-0.28, -0.98), P3(-0.3, -1.35), P3(0, -1.62, -0.03), P3(0.3, -1.35), P3(0.28, -0.98)], 0.036*s, leather)
+    bridle(840, 325, 0.92); bridle(1135, 575, 0.95)            # one for the phone crop (above the horse), one for the tablet crop (beside it)
+    # straw floor: a warm base, very low mounds and thousands of thin stalks (one mesh per tint)
+    ground((0.90, 0.66, 0.25), 24)
+    for ob in [bpy.context.active_object]: ob.location = (0, -4, 0)
+    for k in range(26): S(random.uniform(0.7, 1.5), (random.uniform(-4.5, 4.5), random.uniform(-7, -0.4), -0.03), (1.5, 1, 0.07), mat(random.choice([(0.93, 0.70, 0.29), (0.88, 0.63, 0.23), (0.95, 0.74, 0.34)])))
+    def stalks(n, m, place, L=(0.22, 0.5), r=0.014):
+        vs, fs = [], []
+        for k in range(n):
+            c, d = place(); d = d.normalized(); l = random.uniform(*L)/2; u = d.cross(Vector((0.13, 0.21, 1))).normalized()*r; v = d.cross(u).normalized()*r; b = len(vs)
+            for e in (-l, l):
+                for a in range(4): vs.append(c + d*e + (u if a % 2 == 0 else v)*(1 if a < 2 else -1))
+            for a in range(4): fs.append((b + a, b + (a + 1) % 4, b + 4 + (a + 1) % 4, b + 4 + a))
+        me = bpy.data.meshes.new("stalks"); me.from_pydata(vs, [], fs); o = bpy.data.objects.new("stalks", me); scene.collection.objects.link(o); me.materials.append(m); smooth(o); return o
+    def fl(): return Vector((random.uniform(-4.7, 4.7), -0.15 - 7.2*random.random(), random.uniform(0.03, 0.09))), Vector((random.uniform(-1, 1), random.uniform(-1, 1), random.uniform(-0.12, 0.12)))
+    def edge(): return Vector((random.uniform(-4.6, 4.6), -0.25 - 0.35*random.random(), random.uniform(0.04, 0.2))), Vector((random.uniform(-1, 1), random.uniform(-0.6, 0.6), random.uniform(-0.3, 0.6)))
+    tint = [mat(c) for c in ((0.97, 0.78, 0.38), (0.90, 0.66, 0.26), (0.99, 0.84, 0.48), (0.82, 0.57, 0.20))]
+    for k, m in enumerate(tint): stalks((1500, 1500, 1000, 700)[k], m, fl); stalks(130, m, edge)
+    # hay bale (left corner) and water bucket (right corner)
+    hx, hy, ha = -3.1, -1.35, rad(14); hay = mat((0.93, 0.74, 0.34)); twine = mat((0.80, 0.24, 0.16))
+    def H(dx, dy, dz): return Vector((hx + dx*math.cos(ha) - dy*math.sin(ha), hy + dx*math.sin(ha) + dy*math.cos(ha), dz))
+    B(H(0, 0, 0.62), (1.75, 1.05, 1.16), hay, (0, 0, ha))
+    for sx in (-0.45, 0.45): B(H(sx, 0, 0.62), (0.07, 1.09, 1.2), twine, (0, 0, ha))
+    ax = Vector((math.cos(ha), math.sin(ha), 0)); ay = Vector((-math.sin(ha), math.cos(ha), 0))
+    def onbale():
+        if random.random() < 0.6: return H(random.uniform(-0.85, 0.85), -0.535, random.uniform(0.08, 1.16)), ax + Vector((0, 0, random.uniform(-0.35, 0.35))) + ay*random.uniform(-0.1, 0.05)
+        return H(random.uniform(-0.85, 0.85), random.uniform(-0.5, 0.5), 1.21), ax + ay*random.uniform(-0.6, 0.6) + Vector((0, 0, random.uniform(-0.05, 0.15)))
+    for m in tint: stalks(110, m, onbale, (0.18, 0.4), 0.013)
+    bx, by = 3.35, -1.5; blue = mat((0.16, 0.46, 0.82), 0.4)
+    bpy.ops.mesh.primitive_cone_add(vertices=40, radius1=0.42, radius2=0.56, depth=0.95, end_fill_type='NOTHING', location=(bx, by, 0.52)); o = bpy.context.active_object; o.data.materials.append(blue); smooth(o)
+    To(0.56, 0.05, (bx, by, 1.0), blue); To(0.475, 0.035, (bx, by, 0.36), mat((0.95, 0.95, 0.97))); Cy(0.53, 0.03, (bx, by, 0.9), mat((0.45, 0.78, 0.97), 0.15), verts=40)
+    tube([(bx - 0.57, by, 0.95), (bx - 0.42, by - 0.02, 1.42), (bx, by - 0.02, 1.62), (bx + 0.42, by - 0.02, 1.42), (bx + 0.57, by, 0.95)], 0.03, iron)
+    for sx in (-1, 1): S(0.075, (bx + sx*0.57, by, 0.95), (1, 1, 1), iron)
+    tube([(bx - 0.1, by - 0.02, 1.61), (bx, by - 0.02, 1.625), (bx + 0.1, by - 0.02, 1.61)], 0.06, trim)
+    import sys; sys.path.insert(0, SCRIPTS); import lookdev
+    for o in list(scene.objects):                               # linked look-dev recipe: rounded edges on every board (the bevel needs applied scale)
+        if o.type == 'MESH' and o.name.startswith("Cube"): o.data.transform(__import__("mathutils").Matrix.Diagonal((*o.scale, 1))); o.scale = (1, 1, 1)
+    lookdev.bevel_hard(scene); scene.eevee.shadow_ray_count = 3
 
 def _bsdf(m): return m.node_tree.nodes.get("Principled BSDF") if m and m.node_tree else None
 def _sat(c): return (max(c) - min(c)) / max(max(c), 1e-6)
