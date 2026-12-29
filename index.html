@@ -2689,7 +2689,8 @@ function pal(n,i,jump){const d=document.createElement('div');d.className='pal';d
   else if(+n>100){byDigits();}
   else{ // 11–100: use a dedicated character when it exists, otherwise two digits
     const N=String(n);if(NUM_MISSING[N]){byDigits();}
-    else{const one=img(numArt(N,jump&&!NUM_NOJUMP[N]?'jump':'idle'));one.onerror=()=>{if(jump&&!NUM_NOJUMP[N]){NUM_NOJUMP[N]=true;one.onerror=()=>{NUM_MISSING[N]=true;byDigits();};one.src=numArt(N,'idle');}else{NUM_MISSING[N]=true;byDigits();}};digits.appendChild(one);
+    else{const canJump=jump&&+N<=20&&!NUM_NOJUMP[N];   /* jump animations exist for 0–20 only; do not ask the server for the others */
+      const one=img(numArt(N,canJump?'jump':'idle'));one.onerror=()=>{if(canJump&&!NUM_NOJUMP[N]){NUM_NOJUMP[N]=true;one.onerror=()=>{NUM_MISSING[N]=true;byDigits();};one.src=numArt(N,'idle');}else{NUM_MISSING[N]=true;byDigits();}};digits.appendChild(one);
       if(jump){d.classList.add('cssjump');}}
   }
   return d;}
